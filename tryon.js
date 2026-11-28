@@ -6,13 +6,13 @@ const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/f
 // índice del producto -> ajuste del lente (ancho relativo a la cara y altura del centro de las lentes en la imagen)
 // w: ancho relativo a la cara · cy: altura de los ojos dentro de la imagen · hinge: altura de la bisagra · th: grosor de patilla · col: color de patilla
 const FIT = {
-  0: { w: 1.1, cy: .46, hinge: .37, th: .15, col: [22, 22, 22], refl: 0.2 },
-  2: { w: 1.1, cy: .46, hinge: .34, th: .15, col: [151, 115, 33], refl: 0.1 },
-  3: { w: 1.1, cy: .46, hinge: .31, th: .15, col: [112, 62, 30], refl: 0.15 },
-  4: { w: 1.1, cy: .46, hinge: .33, th: .13, col: [89, 75, 52], refl: 0.1 },
-  5: { w: 1.02, cy: .5, hinge: .5, th: .1, col: [196, 158, 84], refl: 0.17 },
-  7: { w: 1.0, cy: .5, hinge: .26, th: .22, col: [20, 20, 18], refl: 0.24 },
-  9: { w: 1.05, cy: .43, hinge: .33, th: .1, col: [112, 62, 104], refl: 0.16 }
+  0: { w: 1.1, cy: .46, hinge: .37, th: .15, col: [22, 22, 22], refl: 0.2, lens: [0.41, 0.41, 0.46], dens: 0.86 },
+  2: { w: 1.1, cy: .46, hinge: .34, th: .15, col: [151, 115, 33], refl: 0.1, lens: [0.94, 0.8, 0.66], dens: 0.5 },
+  3: { w: 1.1, cy: .46, hinge: .31, th: .15, col: [112, 62, 30], refl: 0.15, lens: [0.71, 0.53, 0.43], dens: 0.8 },
+  4: { w: 1.1, cy: .46, hinge: .33, th: .13, col: [89, 75, 52], refl: 0.1, lens: [0.97, 0.84, 0.73], dens: 0.5 },
+  5: { w: 1.02, cy: .5, hinge: .5, th: .1, col: [196, 158, 84], refl: 0.17, lens: [0.57, 0.39, 0.23], dens: 0.86 },
+  7: { w: 1.0, cy: .5, hinge: .26, th: .22, col: [20, 20, 18], refl: 0.24, lens: [0.17, 0.17, 0.18], dens: 0.93 },
+  9: { w: 1.05, cy: .43, hinge: .33, th: .1, col: [112, 62, 104], refl: 0.16, lens: [0.52, 0.51, 0.52], dens: 0.8, grad: 1 }
 };
 const IDS = Object.keys(FIT).map(Number);
 const opts = (d) => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: "VIDEO", numFaces: 1 });
@@ -42,7 +42,7 @@ function build() {
   const strip = ui.querySelector(".tro-strip");
   IDS.forEach((i) => {
     const b = el("button", "tro-th"); b.dataset.i = i; b.setAttribute("aria-label", N[i] || "");
-    const im = new Image(); im.src = "/img/try/t" + String(i).padStart(2, "0") + ".webp?v=4"; im.alt = ""; b.appendChild(im);
+    const im = new Image(); im.src = "/img/try/t" + String(i).padStart(2, "0") + ".webp?v=6"; im.alt = ""; b.appendChild(im);
     b.addEventListener("click", () => select(i)); strip.appendChild(b);
   });
   ui.querySelector(".tro-x").addEventListener("click", close);
@@ -81,8 +81,9 @@ function msg(text, spin) { const m = ui.querySelector(".tro-msg"); m.style.displ
 
 function loadImg(i) {
   if (imgs[i]) return imgs[i];
-  const im = new Image(); im.src = "/img/try/t" + String(i).padStart(2, "0") + ".webp?v=4"; imgs[i] = im;
-  const mk = new Image(); mk.src = "/img/try/t" + String(i).padStart(2, "0") + "m.webp?v=4"; masks[i] = mk; return im;
+  const im = new Image(); im.src = "/img/try/t" + String(i).padStart(2, "0") + ".webp?v=6"; imgs[i] = im;
+  const mk = new Image(); mk.src = "/img/try/t" + String(i).padStart(2, "0") + "m.webp?v=6"; masks[i] = mk;
+  const tx = new Image(); tx.src = "/img/try/t" + String(i).padStart(2, "0") + "t.webp?v=6"; ttex[i] = tx; return im;
 }
 function select(i) {
   cur = i; loadImg(i);
@@ -190,105 +191,163 @@ function shadeGlasses(im, gw, gh) {
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(a[0], a[1], a[2]), norm = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const STRIPS = 14;
+const STRIPS = 22, LAYERS = 4;
+let frontC = null, gl = null, glFor = null, glMask = null, tintC = null, tempC = null; const U = {}, masks = {}, ttex = {};
 function draw3D(x, im, fit, s) {
   const O = [s[0], s[1], s[2]], R = norm([s[3], s[4], s[5]]), D = norm([s[6], s[7], s[8]]), N = norm([s[9], s[10], s[11]]), fw = s[12];
   const gw = fw * fit.w, gh = gw * im.naturalHeight / im.naturalWidth, v0 = -gh * fit.cy;
   const cam = fw * 2.6; // distancia aproximada de una selfie: da la perspectiva (lo cercano se ve más grande)
   // proyección de un punto del modelo (u: derecha, v: abajo, w: hacia la cámara)
   const pr = (u, v, w) => { const dz = u * R[2] + v * D[2] + w * N[2], k = cam / (cam + dz); return [O[0] + k * (u * R[0] + v * D[0] + w * N[0]), O[1] + k * (u * R[1] + v * D[1] + w * N[1]), k]; };
-  const LP = lightParams();
+  // curvatura del frente: como unas gafas reales, los extremos se van hacia atrás envolviendo la cara
+  const wrap = (u) => { const q = u / (gw / 2); return -q * q * fw * .055; };
+  const depth = fw * .03; // grosor de la montura
+  const LP = lightParams(), gAvg = (LP.gain[0] + LP.gain[1] + LP.gain[2]) / 3;
   const hv = v0 + gh * fit.hinge, th = gh * fit.th;
+  const cw = x.canvas.width, ch = x.canvas.height;
+
   // --- patillas: de la bisagra hacia la oreja. Solo se ve la del lado hacia el que gira la cabeza ---
   for (const sd of [-1, 1]) {
-    const h = pr(sd * gw * .485, hv, -fw * .01), m = pr(sd * fw * .5, hv + gh * .06, -fw * .78);
-    // la patilla termina sobre la oreja real detectada (mezclada con el modelo para que no tiemble)
+    const uh = sd * gw * .485, h = pr(uh, hv, wrap(uh) - depth), m = pr(sd * fw * .5, hv + gh * .06, -fw * .78);
+    // termina sobre la oreja real detectada (mezclada con el modelo para que no tiemble)
     const ear = sd < 0 ? [s[13], s[14], s[15]] : [s[16], s[17], s[18]], e3 = add(add(ear, mul(N, -fw * .16)), mul(D, -fw * .05));
     const e = [m[0] * .35 + e3[0] * .65, m[1] * .35 + e3[1] * .65, m[2]];
-    const out = (e[0] - h[0]) * sd * Math.sign(R[0] || 1); // cuánto sobresale hacia afuera en pantalla
+    const out = (e[0] - h[0]) * sd;
     const vis = Math.min(1, Math.max(0, (out - fw * .012) / (fw * .07)));
     if (vis <= 0) continue;
-    const ux = D[0], uy = D[1], t1 = th * h[2] * .5, t2 = th * e[2] * .34;
-    const c = fit.col.map((q, j) => Math.round(Math.min(255, (LP.lo[j] + q / 255 * LP.gain[j]) * 255)));
-    const g = x.createLinearGradient(h[0], h[1], e[0], e[1]);
-    g.addColorStop(0, "rgba(" + c + "," + vis + ")"); g.addColorStop(.72, "rgba(" + c + "," + vis + ")"); g.addColorStop(1, "rgba(" + c + ",0)"); // el final se pierde detrás de la oreja/cabello
-    x.save(); x.shadowColor = "rgba(20,10,4," + (.4 * vis) + ")"; x.shadowBlur = gw * .035; x.shadowOffsetY = gw * .02;
-    x.beginPath(); x.moveTo(h[0] - ux * t1, h[1] - uy * t1); x.lineTo(e[0] - ux * t2, e[1] - uy * t2); x.lineTo(e[0] + ux * t2, e[1] + uy * t2); x.lineTo(h[0] + ux * t1, h[1] + uy * t1); x.closePath();
-    x.fillStyle = g; x.fill(); x.shadowColor = "transparent";
-    // brillo superior de la patilla
-    const g2 = x.createLinearGradient(h[0], h[1], e[0], e[1]); g2.addColorStop(0, "rgba(255,255,255," + (.28 * vis) + ")"); g2.addColorStop(.7, "rgba(255,255,255,0)");
-    x.strokeStyle = g2; x.lineWidth = Math.max(1, t1 * .22); x.beginPath(); x.moveTo(h[0] - ux * t1 * .55, h[1] - uy * t1 * .55); x.lineTo(e[0] - ux * t2 * .55, e[1] - uy * t2 * .55); x.stroke();
-    x.restore();
+    // 1) la patilla se pinta en un lienzo propio: material real + volumen + luz + desvanecido hacia la oreja
+    const TW = 256, TH = 48; if (!tempC) { tempC = document.createElement("canvas"); tempC.width = TW; tempC.height = TH; }
+    const tc = tempC.getContext("2d"); tc.setTransform(1, 0, 0, 1, 0, 0); tc.globalCompositeOperation = "source-over"; tc.clearRect(0, 0, TW, TH);
+    const taper = .6 * (e[2] / h[2]); // se afina hacia la oreja (y por perspectiva)
+    tc.save(); tc.beginPath(); tc.moveTo(0, 1); tc.lineTo(TW * .5, TH * (.5 - .5 * (1 + taper) / 2) + 1); tc.lineTo(TW, TH * (.5 - taper / 2)); tc.lineTo(TW, TH * (.5 + taper / 2)); tc.lineTo(TW * .5, TH * (.5 + .5 * (1 + taper) / 2) - 1); tc.lineTo(0, TH - 1); tc.closePath(); tc.clip();
+    const tx = ttex[cur];
+    if (tx && tx.complete && tx.naturalWidth) tc.drawImage(tx, 0, 0, TW, TH); else { tc.fillStyle = "rgb(" + fit.col + ")"; tc.fillRect(0, 0, TW, TH); }
+    // volumen: una patilla es una barra redondeada → brillo arriba, sombra abajo
+    let g = tc.createLinearGradient(0, 0, 0, TH); g.addColorStop(0, "rgba(255,255,255,.10)"); g.addColorStop(.22, "rgba(255,255,255,.26)"); g.addColorStop(.45, "rgba(255,255,255,0)"); g.addColorStop(.7, "rgba(0,0,0,.12)"); g.addColorStop(1, "rgba(0,0,0,.5)");
+    tc.fillStyle = g; tc.fillRect(0, 0, TW, TH);
+    // se oscurece al alejarse (queda a la sombra de la cabeza y del cabello)
+    g = tc.createLinearGradient(0, 0, TW, 0); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.38)"); tc.fillStyle = g; tc.fillRect(0, 0, TW, TH);
+    // bisagra: junta oscura + pieza metálica
+    if (fit.th >= .12) {
+    tc.fillStyle = "rgba(0,0,0,.55)"; tc.fillRect(9, 0, 2.5, TH);
+    g = tc.createLinearGradient(0, TH * .3, 0, TH * .7); g.addColorStop(0, "rgba(235,235,235,.9)"); g.addColorStop(.5, "rgba(150,150,150,.9)"); g.addColorStop(1, "rgba(70,70,70,.9)");
+    tc.fillStyle = g; tc.fillRect(12, TH * .34, 9, TH * .32);
+    }
+    // luz de la escena (mismos niveles que la cámara)
+    tc.fillStyle = "rgba(0,0,0," + Math.min(.7, Math.max(0, 1 - gAvg)).toFixed(3) + ")"; tc.fillRect(0, 0, TW, TH);
+    tc.fillStyle = "rgba(" + LP.lo.map((q) => Math.round(q * 255)) + ",.5)"; tc.globalCompositeOperation = "lighter"; tc.fillRect(0, 0, TW, TH);
+    tc.restore();
+    tc.globalCompositeOperation = "destination-in"; g = tc.createLinearGradient(0, 0, TW, 0); g.addColorStop(0, "rgba(0,0,0," + vis + ")"); g.addColorStop(.68, "rgba(0,0,0," + vis + ")"); g.addColorStop(1, "rgba(0,0,0,0)");
+    tc.fillStyle = g; tc.fillRect(0, 0, TW, TH); tc.globalCompositeOperation = "source-over";
+    // 2) se coloca en perspectiva entre la bisagra y la oreja, con su sombra sobre la sien
+    const t1 = th * h[2];
+    x.save(); x.shadowColor = "rgba(18,9,4," + (.45 * vis).toFixed(3) + ")"; x.shadowBlur = gw * .035; x.shadowOffsetX = -LP.dir * gw * .015; x.shadowOffsetY = gw * .022;
+    x.transform((e[0] - h[0]) / TW, (e[1] - h[1]) / TW, D[0] * t1 / TH, D[1] * t1 / TH, h[0] - D[0] * t1 / 2, h[1] - D[1] * t1 / 2);
+    x.drawImage(tempC, 0, 0); x.restore();
   }
-  // --- frente: plano con perspectiva, dibujado en franjas verticales ---
-  //    (WebGL: una malla con textura, sin costuras; si el equipo no tiene WebGL se usa el dibujo por franjas)
-  const cw = x.canvas.width, ch = x.canvas.height;
+
+  // --- frente ---
   if (!frontC) { const c0 = document.createElement("canvas"); initGL(c0); frontC = gl ? c0 : document.createElement("canvas"); }
   if (frontC.width !== cw || frontC.height !== ch) { frontC.width = cw; frontC.height = ch; }
+  const sk = light ? Math.min(1, Math.max(.35, (light.hi - light.lum * .35) / 200)) : .7;
   if (gl) {
     const n = STRIPS, pos = new Float32Array((n + 1) * 2 * 4);
-    for (let k = 0; k <= n; k++) {
-      const u = -gw / 2 + gw * k / n, a = pr(u, v0, 0), b = pr(u, v0 + gh, 0), o = k * 8;
-      pos[o] = a[0] / cw * 2 - 1; pos[o + 1] = 1 - a[1] / ch * 2; pos[o + 2] = k / n; pos[o + 3] = 0;
-      pos[o + 4] = b[0] / cw * 2 - 1; pos[o + 5] = 1 - b[1] / ch * 2; pos[o + 6] = k / n; pos[o + 7] = 1;
-    }
-    gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    const mesh = (dw) => {
+      for (let k = 0; k <= n; k++) {
+        const u = -gw / 2 + gw * k / n, w = wrap(u) + dw, a = pr(u, v0, w), b = pr(u, v0 + gh, w), o = k * 8;
+        pos[o] = a[0] / cw * 2 - 1; pos[o + 1] = 1 - a[1] / ch * 2; pos[o + 2] = k / n; pos[o + 3] = 0;
+        pos[o + 4] = b[0] / cw * 2 - 1; pos[o + 5] = 1 - b[1] / ch * 2; pos[o + 6] = k / n; pos[o + 7] = 1;
+      }
+      gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW); gl.drawArrays(gl.TRIANGLE_STRIP, 0, (n + 1) * 2);
+    };
+    gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0);
     const mk = masks[cur];
     if (glFor !== im || (mk && mk.complete && mk.naturalWidth && glMask !== mk)) {
-      gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); glFor = im;
+      gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pot(im)); gl.generateMipmap(gl.TEXTURE_2D); glFor = im;
       gl.activeTexture(gl.TEXTURE1); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      if (mk && mk.complete && mk.naturalWidth) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mk); glMask = mk; }
+      if (mk && mk.complete && mk.naturalWidth) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pot(mk)); glMask = mk; }
       else { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); glMask = null; }
+      gl.generateMipmap(gl.TEXTURE_2D);
     }
     // entorno: la propia escena, pequeña y borrosa, es lo que "reflejan" los cristales
     if (!envC) { envC = document.createElement("canvas"); envC.width = 64; envC.height = 36; }
-    const ec = envC.getContext("2d"); ec.drawImage(x.canvas, 0, 0, 64, 36);
+    envC.getContext("2d").drawImage(x.canvas, 0, 0, 64, 36);
     gl.activeTexture(gl.TEXTURE2); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, envC);
     gl.uniform3fv(U.lo, LP.lo); gl.uniform3fv(U.gain, LP.gain); gl.uniform2f(U.res, cw, ch);
     gl.uniform4f(U.p, LP.dir, R[2], D[2], (performance.now() % 1000) / 1000); gl.uniform1f(U.refl, fit.refl || .15);
-    gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, (n + 1) * 2);
+    gl.uniform3fv(U.lens, fit.lens || [.5, .5, .5]); gl.uniform1f(U.dens, fit.dens || .7); gl.uniform1f(U.grad, fit.grad || 0);
+    // pasada 1: el cristal FILTRA la luz (multiplica el color de la piel, como un lente tintado real)
+    if (!tintC) tintC = document.createElement("canvas");
+    if (tintC.width !== cw || tintC.height !== ch) { tintC.width = cw; tintC.height = ch; }
+    gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(U.pass, 0); gl.uniform1f(U.layer, 0); mesh(0);
+    const tcx = tintC.getContext("2d"); tcx.clearRect(0, 0, cw, ch); tcx.drawImage(frontC, 0, 0);
+    x.save(); x.globalCompositeOperation = "multiply"; x.drawImage(tintC, 0, 0); x.restore();
+    // pasada 2: montura con grosor (capas hacia atrás), brillos y reflejos del cristal
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(U.pass, 1);
+    for (let L = LAYERS; L >= 1; L--) { gl.uniform1f(U.layer, L / LAYERS); mesh(-depth * L / LAYERS); }
+    gl.uniform1f(U.layer, 0); mesh(0);
   } else {
     const gimg = shadeGlasses(im, gw, gh);
     const f = frontC.getContext("2d"); f.setTransform(1, 0, 0, 1, 0, 0); f.globalCompositeOperation = "source-over"; f.clearRect(0, 0, cw, ch);
-    const iw = gimg.width, ih = gimg.height;
-    for (let k = 0; k < STRIPS; k++) {
-      const u0 = -gw / 2 + gw * k / STRIPS, u1 = -gw / 2 + gw * (k + 1) / STRIPS;
+    const iw = gimg.width, ih = gimg.height, NS = 14;
+    for (let k = 0; k < NS; k++) {
+      const u0 = -gw / 2 + gw * k / NS, u1 = -gw / 2 + gw * (k + 1) / NS;
       const p0 = pr(u0, v0, 0), p1 = pr(u1, v0, 0), q0 = pr(u0, v0 + gh, 0);
-      const sx0 = Math.round(iw * k / STRIPS), sx1 = Math.round(iw * (k + 1) / STRIPS), sw = sx1 - sx0, ex = k < STRIPS - 1 ? Math.min(2, iw - sx1) : 0;
+      const sx0 = Math.round(iw * k / NS), sx1 = Math.round(iw * (k + 1) / NS), sw = sx1 - sx0, ex = k < NS - 1 ? Math.min(2, iw - sx1) : 0;
       f.save();
       f.setTransform((p1[0] - p0[0]) / sw, (p1[1] - p0[1]) / sw, (q0[0] - p0[0]) / ih, (q0[1] - p0[1]) / ih, p0[0], p0[1]);
-      // cada franja reemplaza (no mezcla) el borde de la anterior: así no quedan costuras en los lentes translúcidos
       f.beginPath(); f.rect(0, -2, sw + ex, ih + 4); f.clip(); f.clearRect(0, -2, sw + ex, ih + 4);
       f.drawImage(gimg, sx0, 0, sw + ex, ih, 0, 0, sw + ex, ih);
       f.restore();
     }
   }
   // sombra proyectada sobre la piel: cae al lado contrario de la luz; más marcada con luz dura, más suave en penumbra
-  const sk = light ? Math.min(1, Math.max(.35, (light.hi - light.lum * .35) / 200)) : .7;
-  x.save(); x.shadowColor = "rgba(18,9,4," + (.5 * sk).toFixed(3) + ")"; x.shadowBlur = gw * .05; x.shadowOffsetX = -LP.dir * gw * .03; x.shadowOffsetY = gw * .03;
+  x.save(); x.shadowColor = "rgba(18,9,4," + (.55 * sk).toFixed(3) + ")"; x.shadowBlur = gw * .045; x.shadowOffsetX = -LP.dir * gw * .028; x.shadowOffsetY = gw * .03;
   x.drawImage(frontC, 0, 0); x.restore();
 }
-let frontC = null, gl = null, glFor = null, glMask = null; const U = {}, masks = {};
+// las texturas se pasan a tamaño potencia de 2 para poder usar mipmaps (bordes suaves cuando la cara está lejos)
+function pot(img) { const c = document.createElement("canvas"); c.width = 1024; c.height = 512; c.getContext("2d").drawImage(img, 0, 0, 1024, 512); return c; }
 function initGL(cv) {
   try {
     const g = cv.getContext("webgl", { premultipliedAlpha: true, antialias: true, alpha: true }); if (!g) return;
-    const sh = (t, src) => { const o = g.createShader(t); g.shaderSource(o, src); g.compileShader(o); return o; };
+    const sh = (t, src) => { const o = g.createShader(t); g.shaderSource(o, src); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(o)); return o; };
     const p = g.createProgram();
     g.attachShader(p, sh(g.VERTEX_SHADER, "attribute vec4 a;varying vec2 t;void main(){gl_Position=vec4(a.xy,0.,1.);t=a.zw;}"));
-    g.attachShader(p, sh(g.FRAGMENT_SHADER, "precision mediump float;varying vec2 t;uniform sampler2D s,m,e;uniform vec3 lo,gain;uniform vec2 res;uniform vec4 p;uniform float refl;float rnd(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233))+p.w*6.28)*43758.5453);}void main(){vec4 c=texture2D(s,t);float a=c.a;if(a<.004){gl_FragColor=vec4(0.);return;}vec3 col=c.rgb/a;float k=texture2D(m,t).r;float lit=1.+p.x*(t.x-.5)*.5+(.45-t.y)*.16;col*=mix(lit,1.,k);col=lo+col*gain;vec2 sc=gl_FragCoord.xy/res;sc.y=1.-sc.y;vec3 env=texture2D(e,vec2(clamp(1.-sc.x+p.y*.35,0.,1.),clamp(sc.y*.7+.05-p.z*.3,0.,1.))).rgb;float fres=clamp(abs(p.y)*.9,0.,.5);float lx=fract(t.x*2.);float q=lx*.8-t.y*.55+p.y*.6-p.x*.12;float band=smoothstep(.13,0.,abs(q-.02))*.55+smoothstep(.045,0.,abs(q-.24))*.35;float g=dot(gain,vec3(.333));vec3 r=env*env*(refl*.6+fres*.14)+vec3(g)*((1.-t.y)*.035+band*.07);col+=r*k;a=clamp(a+k*(dot(r,vec3(.333))*.6+fres*.12),0.,1.);col+=(rnd(gl_FragCoord.xy)-.5)*.03;gl_FragColor=vec4(clamp(col,0.,1.)*a,a);}"));
+    g.attachShader(p, sh(g.FRAGMENT_SHADER, FRAG));
     g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) return; g.useProgram(p);
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); const l = g.getAttribLocation(p, "a"); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 4, g.FLOAT, false, 0, 0);
     ["s", "m", "e"].forEach((nm, j) => {
       g.activeTexture(g.TEXTURE0 + j); g.bindTexture(g.TEXTURE_2D, g.createTexture());
-      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, j < 2 ? g.LINEAR_MIPMAP_LINEAR : g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
       g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
       g.uniform1i(g.getUniformLocation(p, nm), j);
     });
-    ["lo", "gain", "res", "p", "refl"].forEach((nm) => { U[nm] = g.getUniformLocation(p, nm); });
-    g.disable(g.BLEND); gl = g;
+    ["lo", "gain", "res", "p", "refl", "lens", "dens", "pass", "layer", "grad"].forEach((nm) => { U[nm] = g.getUniformLocation(p, nm); });
+    gl = g;
   } catch (e) { gl = null; }
 }
+const FRAG = [
+  "precision mediump float;varying vec2 t;uniform sampler2D s,m,e;uniform vec3 lo,gain,lens;uniform vec2 res;uniform vec4 p;uniform float refl,dens,pass,layer,grad;",
+  "float rnd(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233))+p.w*6.28)*43758.5453);}",
+  "void main(){vec4 c=texture2D(s,t);float a=c.a;if(a<.004){gl_FragColor=vec4(0.);return;}",
+  "vec3 col=c.rgb/a;float k=texture2D(m,t).r;float fres=clamp(abs(p.y)*.9,0.,.5);",
+  // pasada 0: transmisión del cristal (se multiplica sobre la imagen)
+  "if(pass<.5){if(k<.01){gl_FragColor=vec4(0.);return;}vec3 lc=lens*mix(1.,mix(.55,1.5,smoothstep(.2,.85,t.y)),grad);vec3 T=mix(vec3(1.),min(lc,vec3(1.)),dens)*(1.-fres*.28);T*=1.-.10*smoothstep(.55,1.,1.-k);gl_FragColor=vec4(T*k,k);return;}",
+  // capas traseras: grosor de la montura (más oscuras, sin cristal)
+  "if(layer>.01){float ba=smoothstep(.35,.95,a)*(1.-smoothstep(.05,.4,k));vec3 b=(lo+col*gain)*(.62-.3*layer);gl_FragColor=vec4(b*ba,ba);return;}",
+  // cara frontal: montura iluminada
+  "float fa=a*(1.-k);float lit=1.+p.x*(t.x-.5)*.5+(.45-t.y)*.18;col*=lit;col=lo+col*gain;",
+  // brillo que recorre la montura al mover la cabeza (material pulido)
+  "float g=dot(gain,vec3(.333));float sh=smoothstep(.16,0.,abs(t.x-.5-p.y*1.3+p.x*.18))*smoothstep(.75,.0,t.y);col+=vec3(g)*sh*.16;",
+  // reflejos del cristal: entorno + franja diagonal + brillos propios del lente
+  "vec2 sc=gl_FragCoord.xy/res;sc.y=1.-sc.y;",
+  "vec3 env=texture2D(e,vec2(clamp(1.-sc.x+p.y*.35,0.,1.),clamp(sc.y*.7+.05-p.z*.3,0.,1.))).rgb;",
+  "float lx=fract(t.x*2.);float q=lx*.8-t.y*.55+p.y*.6-p.x*.12;float band=smoothstep(.13,0.,abs(q-.02))*.55+smoothstep(.045,0.,abs(q-.24))*.35;",
+  "float hl=max(0.,dot(c.rgb/a,vec3(.333))-dot(lens,vec3(.333))*1.25);",
+  "vec3 r=env*env*(refl*.6+fres*.16)+vec3(g)*((1.-t.y)*.03+band*.06+hl*.05*(1.-grad));",
+  "vec3 o=col*fa+r*k;o+=(rnd(gl_FragCoord.xy)-.5)*.03*fa;float oa=clamp(fa+k*(dot(r,vec3(.333))*.7+fres*.08),0.,1.);",
+  "o=clamp(o,0.,1.);oa=max(oa,max(o.r,max(o.g,o.b)));gl_FragColor=vec4(o,oa);}"
+].join("\n");
 
 function loop() {
   const v = ui.querySelector(".tro-v"), c = ui.querySelector(".tro-c"), x = c.getContext("2d");
