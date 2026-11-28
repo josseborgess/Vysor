@@ -6,13 +6,13 @@ const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/f
 // índice del producto -> ajuste del lente (ancho relativo a la cara y altura del centro de las lentes en la imagen)
 // w: ancho relativo a la cara · cy: altura de los ojos dentro de la imagen · hinge: altura de la bisagra · th: grosor de patilla · col: color de patilla
 const FIT = {
-  0: { w: 1.1, cy: .46, hinge: .37, th: .15, col: [22, 22, 22] },
-  2: { w: 1.1, cy: .46, hinge: .34, th: .15, col: [151, 115, 33] },
-  3: { w: 1.1, cy: .46, hinge: .31, th: .15, col: [112, 62, 30] },
-  4: { w: 1.1, cy: .46, hinge: .33, th: .13, col: [89, 75, 52] },
-  5: { w: 1.02, cy: .5, hinge: .5, th: .1, col: [196, 158, 84] },
-  7: { w: 1.0, cy: .5, hinge: .26, th: .22, col: [20, 20, 18] },
-  9: { w: 1.05, cy: .43, hinge: .33, th: .1, col: [112, 62, 104] }
+  0: { w: 1.1, cy: .46, hinge: .37, th: .15, col: [22, 22, 22], refl: 0.2 },
+  2: { w: 1.1, cy: .46, hinge: .34, th: .15, col: [151, 115, 33], refl: 0.1 },
+  3: { w: 1.1, cy: .46, hinge: .31, th: .15, col: [112, 62, 30], refl: 0.15 },
+  4: { w: 1.1, cy: .46, hinge: .33, th: .13, col: [89, 75, 52], refl: 0.1 },
+  5: { w: 1.02, cy: .5, hinge: .5, th: .1, col: [196, 158, 84], refl: 0.17 },
+  7: { w: 1.0, cy: .5, hinge: .26, th: .22, col: [20, 20, 18], refl: 0.24 },
+  9: { w: 1.05, cy: .43, hinge: .33, th: .1, col: [112, 62, 104], refl: 0.16 }
 };
 const IDS = Object.keys(FIT).map(Number);
 const opts = (d) => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: "VIDEO", numFaces: 1 });
@@ -41,7 +41,7 @@ function build() {
   const strip = ui.querySelector(".tro-strip");
   IDS.forEach((i) => {
     const b = el("button", "tro-th"); b.dataset.i = i; b.setAttribute("aria-label", N[i] || "");
-    const im = new Image(); im.src = "/img/try/t" + String(i).padStart(2, "0") + ".webp?v=3"; im.alt = ""; b.appendChild(im);
+    const im = new Image(); im.src = "/img/try/t" + String(i).padStart(2, "0") + ".webp?v=4"; im.alt = ""; b.appendChild(im);
     b.addEventListener("click", () => select(i)); strip.appendChild(b);
   });
   ui.querySelector(".tro-x").addEventListener("click", close);
@@ -76,7 +76,8 @@ function msg(text, spin) { const m = ui.querySelector(".tro-msg"); m.style.displ
 
 function loadImg(i) {
   if (imgs[i]) return imgs[i];
-  const im = new Image(); im.src = "/img/try/t" + String(i).padStart(2, "0") + ".webp?v=3"; imgs[i] = im; return im;
+  const im = new Image(); im.src = "/img/try/t" + String(i).padStart(2, "0") + ".webp?v=4"; imgs[i] = im;
+  const mk = new Image(); mk.src = "/img/try/t" + String(i).padStart(2, "0") + "m.webp?v=4"; masks[i] = mk; return im;
 }
 function select(i) {
   cur = i; loadImg(i);
@@ -139,16 +140,29 @@ async function start() {
 // Iluminación de la escena: medimos la luz real de la cara para que las gafas no "brillen" más que la foto.
 let light = null, frame = 0, probe = null, glassC = null;
 function sampleLight(v, W, H, cx, cy, fw) {
-  if (!probe) { probe = document.createElement("canvas"); probe.width = probe.height = 16; }
-  const p = probe.getContext("2d", { willReadFrequently: true });
+  if (!probe) { probe = document.createElement("canvas"); probe.width = probe.height = 16; scene = document.createElement("canvas"); scene.width = 32; scene.height = 24; }
+  const p = probe.getContext("2d", { willReadFrequently: true }), q = scene.getContext("2d", { willReadFrequently: true });
   const s = fw * .7; // zona frente/mejillas alrededor de los ojos (coordenadas del video original, sin espejo)
-  try { p.drawImage(v, W - cx - s / 2, cy - s * .55, s, s, 0, 0, 16, 16); } catch (e) { return; }
-  const d = p.getImageData(0, 0, 16, 16).data; let r = 0, g = 0, b = 0;
-  for (let k = 0; k < d.length; k += 4) { r += d[k]; g += d[k + 1]; b += d[k + 2]; }
+  let d, e;
+  try { p.drawImage(v, W - cx - s / 2, cy - s * .55, s, s, 0, 0, 16, 16); d = p.getImageData(0, 0, 16, 16).data; q.drawImage(v, 0, 0, 32, 24); e = q.getImageData(0, 0, 32, 24).data; } catch (err) { return; }
+  let r = 0, g = 0, b = 0, lf = 0, rt = 0;
+  for (let k = 0; k < d.length; k += 4) { r += d[k]; g += d[k + 1]; b += d[k + 2]; const l = .2126 * d[k] + .7152 * d[k + 1] + .0722 * d[k + 2]; if (((k / 4) % 16) < 8) lf += l; else rt += l; }
   const n = d.length / 4; r /= n; g /= n; b /= n;
-  const lum = .2126 * r + .7152 * g + .0722 * b;
-  const tgt = { lum, r, g, b };
+  // niveles de la escena: qué tan negro es el negro y qué tan blanco el blanco en ESTA cámara
+  const px = []; for (let k = 0; k < e.length; k += 4) px.push([.2126 * e[k] + .7152 * e[k + 1] + .0722 * e[k + 2], e[k], e[k + 1], e[k + 2]]);
+  px.sort((A, B) => A[0] - B[0]); const nd = Math.max(4, Math.round(px.length * .06)); let lr = 0, lg = 0, lb = 0;
+  for (let k = 0; k < nd; k++) { lr += px[k][1]; lg += px[k][2]; lb += px[k][3]; }
+  const tgt = { lum: .2126 * r + .7152 * g + .0722 * b, r, g, b, dir: (lf - rt) / Math.max(1, lf + rt) * 2, lr: lr / nd, lg: lg / nd, lb: lb / nd, hi: px[Math.round(px.length * .97)][0] };
   if (!light) light = tgt; else for (const k in tgt) light[k] += (tgt[k] - light[k]) * .25;
+}
+let scene = null, envC = null;
+// Parámetros de luz para pintar: nivel de negro (lo), ganancia por canal (gain) y dirección de la luz
+function lightParams() {
+  if (!light) return { lo: [0, 0, 0], gain: [1, 1, 1], dir: 0 };
+  const lo = [light.lr, light.lg, light.lb].map((q) => Math.min(.22, q / 255 * .85));
+  const k = Math.min(1.06, Math.max(.55, light.lum / 125)), m = (light.r + light.g + light.b) / 3 || 1, hi = Math.min(1, Math.max(.72, light.hi / 255 + .06));
+  const gain = [light.r, light.g, light.b].map((q, j) => (hi - lo[j]) * k * (1 + (q / m - 1) * .22));
+  return { lo, gain, dir: Math.max(-1, Math.min(1, light.dir * 2.2)) };
 }
 function shadeGlasses(im, gw, gh) {
   // Copia de las gafas oscurecida y teñida según la luz de la escena (funciona también en Safari, sin ctx.filter).
@@ -178,7 +192,7 @@ function draw3D(x, im, fit, s) {
   const cam = fw * 2.6; // distancia aproximada de una selfie: da la perspectiva (lo cercano se ve más grande)
   // proyección de un punto del modelo (u: derecha, v: abajo, w: hacia la cámara)
   const pr = (u, v, w) => { const dz = u * R[2] + v * D[2] + w * N[2], k = cam / (cam + dz); return [O[0] + k * (u * R[0] + v * D[0] + w * N[0]), O[1] + k * (u * R[1] + v * D[1] + w * N[1]), k]; };
-  const gimg = shadeGlasses(im, gw, gh), dark = light ? Math.min(.55, Math.max(0, (150 - light.lum) / 150 * .75)) : 0;
+  const LP = lightParams();
   const hv = v0 + gh * fit.hinge, th = gh * fit.th;
   // --- patillas: de la bisagra hacia la oreja. Solo se ve la del lado hacia el que gira la cabeza ---
   for (const sd of [-1, 1]) {
@@ -190,7 +204,7 @@ function draw3D(x, im, fit, s) {
     const vis = Math.min(1, Math.max(0, (out - fw * .012) / (fw * .07)));
     if (vis <= 0) continue;
     const ux = D[0], uy = D[1], t1 = th * h[2] * .5, t2 = th * e[2] * .34;
-    const c = fit.col.map((q) => Math.round(q * (1 - dark)));
+    const c = fit.col.map((q, j) => Math.round(Math.min(255, (LP.lo[j] + q / 255 * LP.gain[j]) * 255)));
     const g = x.createLinearGradient(h[0], h[1], e[0], e[1]);
     g.addColorStop(0, "rgba(" + c + "," + vis + ")"); g.addColorStop(.72, "rgba(" + c + "," + vis + ")"); g.addColorStop(1, "rgba(" + c + ",0)"); // el final se pierde detrás de la oreja/cabello
     x.save(); x.shadowColor = "rgba(20,10,4," + (.4 * vis) + ")"; x.shadowBlur = gw * .035; x.shadowOffsetY = gw * .02;
@@ -214,11 +228,23 @@ function draw3D(x, im, fit, s) {
       pos[o + 4] = b[0] / cw * 2 - 1; pos[o + 5] = 1 - b[1] / ch * 2; pos[o + 6] = k / n; pos[o + 7] = 1;
     }
     gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, gimg);
+    const mk = masks[cur];
+    if (glFor !== im || (mk && mk.complete && mk.naturalWidth && glMask !== mk)) {
+      gl.activeTexture(gl.TEXTURE0); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); glFor = im;
+      gl.activeTexture(gl.TEXTURE1); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      if (mk && mk.complete && mk.naturalWidth) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mk); glMask = mk; }
+      else { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); glMask = null; }
+    }
+    // entorno: la propia escena, pequeña y borrosa, es lo que "reflejan" los cristales
+    if (!envC) { envC = document.createElement("canvas"); envC.width = 64; envC.height = 36; }
+    const ec = envC.getContext("2d"); ec.drawImage(x.canvas, 0, 0, 64, 36);
+    gl.activeTexture(gl.TEXTURE2); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, envC);
+    gl.uniform3fv(U.lo, LP.lo); gl.uniform3fv(U.gain, LP.gain); gl.uniform2f(U.res, cw, ch);
+    gl.uniform4f(U.p, LP.dir, R[2], D[2], (performance.now() % 1000) / 1000); gl.uniform1f(U.refl, fit.refl || .15);
     gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, (n + 1) * 2);
   } else {
+    const gimg = shadeGlasses(im, gw, gh);
     const f = frontC.getContext("2d"); f.setTransform(1, 0, 0, 1, 0, 0); f.globalCompositeOperation = "source-over"; f.clearRect(0, 0, cw, ch);
     const iw = gimg.width, ih = gimg.height;
     for (let k = 0; k < STRIPS; k++) {
@@ -233,22 +259,28 @@ function draw3D(x, im, fit, s) {
       f.restore();
     }
   }
-  x.save(); x.shadowColor = "rgba(20,10,4,.42)"; x.shadowBlur = gw * .04; x.shadowOffsetY = gw * .026;
+  // sombra proyectada sobre la piel: cae al lado contrario de la luz; más marcada con luz dura, más suave en penumbra
+  const sk = light ? Math.min(1, Math.max(.35, (light.hi - light.lum * .35) / 200)) : .7;
+  x.save(); x.shadowColor = "rgba(18,9,4," + (.5 * sk).toFixed(3) + ")"; x.shadowBlur = gw * .05; x.shadowOffsetX = -LP.dir * gw * .03; x.shadowOffsetY = gw * .03;
   x.drawImage(frontC, 0, 0); x.restore();
 }
-let frontC = null, gl = null;
+let frontC = null, gl = null, glFor = null, glMask = null; const U = {}, masks = {};
 function initGL(cv) {
   try {
     const g = cv.getContext("webgl", { premultipliedAlpha: true, antialias: true, alpha: true }); if (!g) return;
     const sh = (t, src) => { const o = g.createShader(t); g.shaderSource(o, src); g.compileShader(o); return o; };
     const p = g.createProgram();
     g.attachShader(p, sh(g.VERTEX_SHADER, "attribute vec4 a;varying vec2 t;void main(){gl_Position=vec4(a.xy,0.,1.);t=a.zw;}"));
-    g.attachShader(p, sh(g.FRAGMENT_SHADER, "precision mediump float;varying vec2 t;uniform sampler2D s;void main(){gl_FragColor=texture2D(s,t);}"));
+    g.attachShader(p, sh(g.FRAGMENT_SHADER, "precision mediump float;varying vec2 t;uniform sampler2D s,m,e;uniform vec3 lo,gain;uniform vec2 res;uniform vec4 p;uniform float refl;float rnd(vec2 c){return fract(sin(dot(c,vec2(12.9898,78.233))+p.w*6.28)*43758.5453);}void main(){vec4 c=texture2D(s,t);float a=c.a;if(a<.004){gl_FragColor=vec4(0.);return;}vec3 col=c.rgb/a;float k=texture2D(m,t).r;float lit=1.+p.x*(t.x-.5)*.5+(.45-t.y)*.16;col*=mix(lit,1.,k);col=lo+col*gain;vec2 sc=gl_FragCoord.xy/res;sc.y=1.-sc.y;vec3 env=texture2D(e,vec2(clamp(1.-sc.x+p.y*.35,0.,1.),clamp(sc.y*.7+.05-p.z*.3,0.,1.))).rgb;float fres=clamp(abs(p.y)*.9,0.,.5);float lx=fract(t.x*2.);float q=lx*.8-t.y*.55+p.y*.6-p.x*.12;float band=smoothstep(.13,0.,abs(q-.02))*.55+smoothstep(.045,0.,abs(q-.24))*.35;float g=dot(gain,vec3(.333));vec3 r=env*env*(refl*.6+fres*.14)+vec3(g)*((1.-t.y)*.035+band*.07);col+=r*k;a=clamp(a+k*(dot(r,vec3(.333))*.6+fres*.12),0.,1.);col+=(rnd(gl_FragCoord.xy)-.5)*.03;gl_FragColor=vec4(clamp(col,0.,1.)*a,a);}"));
     g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) return; g.useProgram(p);
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); const l = g.getAttribLocation(p, "a"); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 4, g.FLOAT, false, 0, 0);
-    g.bindTexture(g.TEXTURE_2D, g.createTexture());
-    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
-    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+    ["s", "m", "e"].forEach((nm, j) => {
+      g.activeTexture(g.TEXTURE0 + j); g.bindTexture(g.TEXTURE_2D, g.createTexture());
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+      g.uniform1i(g.getUniformLocation(p, nm), j);
+    });
+    ["lo", "gain", "res", "p", "refl"].forEach((nm) => { U[nm] = g.getUniformLocation(p, nm); });
     g.disable(g.BLEND); gl = g;
   } catch (e) { gl = null; }
 }
