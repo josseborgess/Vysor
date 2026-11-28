@@ -19,8 +19,8 @@ const opts = (d) => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runn
 
 let ui = null, landmarker = null, fileset = null, delegate = "GPU", seenFace = false, startT = 0, stream = null, raf = 0, cur = 0, imgs = {}, lang = "en", smooth = null, lastTs = -1;
 const T = {
-  en: { title: "Virtual try-on", loading: "Preparing the try-on…", allow: "Allow camera access to see how they look on you.", denied: "We couldn't access your camera. Check your browser permissions and try again.", noface: "Center your face in the frame", privacy: "Processed only on your device · nothing is uploaded", snap: "Take photo", close: "Close", saved: "Photo saved", permT: "Try them on with your camera", permB: "To place the glasses on your face we need your camera. When your browser asks, tap “Allow”.", p1: "Live video stays on your device", p2: "Nothing is recorded or uploaded", p3: "Turns off as soon as you close", go: "Allow camera", retry: "Try again", deniedT: "Camera blocked", hIOS: "iPhone: Settings › Safari › Camera › Allow, then reload this page.", hAnd: "Android: tap the lock icon next to the address › Permissions › Camera › Allow.", hDesk: "Computer: click the lock/camera icon in the address bar › Camera › Allow, then try again.", nocam: "We couldn't find a camera on this device.", busy: "Your camera is being used by another app. Close it and try again.", insecure: "The camera only works on the secure (https) version of the site.", light: "Tip: face a window or a light for the most realistic look" },
-  es: { title: "Probador virtual", loading: "Preparando el probador…", allow: "Permite el acceso a la cámara para ver cómo te quedan.", denied: "No pudimos acceder a tu cámara. Revisa los permisos del navegador e inténtalo de nuevo.", noface: "Centra tu rostro en la cámara", privacy: "Se procesa solo en tu dispositivo · no se sube nada", snap: "Tomar foto", close: "Cerrar", saved: "Foto guardada", permT: "Pruébatelas con tu cámara", permB: "Para colocar las gafas en tu rostro necesitamos tu cámara. Cuando el navegador te pregunte, toca “Permitir”.", p1: "El video en vivo se queda en tu dispositivo", p2: "No se graba ni se sube nada", p3: "Se apaga apenas cierras", go: "Permitir cámara", retry: "Intentar de nuevo", deniedT: "Cámara bloqueada", hIOS: "iPhone: Ajustes › Safari › Cámara › Permitir, y recarga esta página.", hAnd: "Android: toca el candado junto a la dirección › Permisos › Cámara › Permitir.", hDesk: "Computador: haz clic en el candado o ícono de cámara de la barra de direcciones › Cámara › Permitir, y vuelve a intentar.", nocam: "No encontramos una cámara en este dispositivo.", busy: "Otra aplicación está usando la cámara. Ciérrala e inténtalo de nuevo.", insecure: "La cámara solo funciona en la versión segura (https) del sitio.", light: "Consejo: mírate de frente a una ventana o una luz para un resultado más real" }
+  en: { title: "Virtual try-on", loading: "Preparing the try-on…", allow: "Allow camera access to see how they look on you.", denied: "We couldn't access your camera. Check your browser permissions and try again.", noface: "Center your face in the frame", privacy: "Processed only on your device · nothing is uploaded", snap: "Take photo", close: "Close", saved: "Photo saved", permT: "Try them on with your camera", permB: "To place the glasses on your face we need your camera. When your browser asks, tap “Allow”.", p1: "Live video stays on your device", p2: "Nothing is recorded or uploaded", p3: "Turns off as soon as you close", go: "Allow camera", retry: "Try again", deniedT: "Camera blocked", hIOS: "iPhone: Settings › Safari › Camera › Allow, then reload this page.", hAnd: "Android: tap the lock icon next to the address › Permissions › Camera › Allow.", hDesk: "Computer: click the lock/camera icon in the address bar › Camera › Allow, then try again.", nocam: "We couldn't find a camera on this device.", busy: "Your camera is being used by another app. Close it and try again.", insecure: "The camera only works on the secure (https) version of the site.", photo: "Photo", video: "Video", save: "Save", share: "Share", retake: "Retake", rec: "Recording", norec: "Video recording isn't available in this browser.", light: "Tip: face a window or a light for the most realistic look" },
+  es: { title: "Probador virtual", loading: "Preparando el probador…", allow: "Permite el acceso a la cámara para ver cómo te quedan.", denied: "No pudimos acceder a tu cámara. Revisa los permisos del navegador e inténtalo de nuevo.", noface: "Centra tu rostro en la cámara", privacy: "Se procesa solo en tu dispositivo · no se sube nada", snap: "Tomar foto", close: "Cerrar", saved: "Foto guardada", permT: "Pruébatelas con tu cámara", permB: "Para colocar las gafas en tu rostro necesitamos tu cámara. Cuando el navegador te pregunte, toca “Permitir”.", p1: "El video en vivo se queda en tu dispositivo", p2: "No se graba ni se sube nada", p3: "Se apaga apenas cierras", go: "Permitir cámara", retry: "Intentar de nuevo", deniedT: "Cámara bloqueada", hIOS: "iPhone: Ajustes › Safari › Cámara › Permitir, y recarga esta página.", hAnd: "Android: toca el candado junto a la dirección › Permisos › Cámara › Permitir.", hDesk: "Computador: haz clic en el candado o ícono de cámara de la barra de direcciones › Cámara › Permitir, y vuelve a intentar.", nocam: "No encontramos una cámara en este dispositivo.", busy: "Otra aplicación está usando la cámara. Ciérrala e inténtalo de nuevo.", insecure: "La cámara solo funciona en la versión segura (https) del sitio.", photo: "Foto", video: "Video", save: "Guardar", share: "Compartir", retake: "Repetir", rec: "Grabando", norec: "Este navegador no permite grabar video.", light: "Consejo: mírate de frente a una ventana o una luz para un resultado más real" }
 };
 const t = (k) => (T[lang] || T.en)[k];
 
@@ -36,8 +36,9 @@ function build() {
     '<div class="tro-msg"><div class="tro-spin"></div><p></p></div><div class="tro-hint"></div>' +
     '<div class="tro-perm"><div class="tro-cam"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="13" width="28" height="22" rx="6"/><path d="M33 21l10-6v18l-10-6z"/><circle cx="19" cy="24" r="5"/></svg></div><h3></h3><p class="tro-pb"></p><ul><li></li><li></li><li></li></ul><button class="tro-go"></button><p class="tro-help"></p></div>' +
     '<div class="tro-top"><span class="tro-title"></span><button class="tro-x" aria-label="">✕</button></div>' +
-    '<div class="tro-name"></div>' +
-    '<div class="tro-bottom"><div class="tro-strip"></div><button class="tro-snap" aria-label=""><span></span></button><p class="tro-priv"></p></div></div>';
+    '<div class="tro-name"></div><div class="tro-rec"><i></i><b>0:00</b></div>' +
+    '<div class="tro-rev"><div class="tro-rev-m"></div><div class="tro-rev-b"><button data-a="retake"></button><button data-a="share"></button><button class="pri" data-a="save"></button></div></div>' +
+    '<div class="tro-bottom"><div class="tro-strip"></div><div class="tro-modes" role="tablist"><button class="tro-mode on" data-m="photo"></button><button class="tro-mode" data-m="video"></button></div><button class="tro-snap" aria-label=""><span></span></button><p class="tro-priv"></p></div></div>';
   const strip = ui.querySelector(".tro-strip");
   IDS.forEach((i) => {
     const b = el("button", "tro-th"); b.dataset.i = i; b.setAttribute("aria-label", N[i] || "");
@@ -45,7 +46,9 @@ function build() {
     b.addEventListener("click", () => select(i)); strip.appendChild(b);
   });
   ui.querySelector(".tro-x").addEventListener("click", close);
-  ui.querySelector(".tro-snap").addEventListener("click", snap);
+  ui.querySelector(".tro-snap").addEventListener("click", () => (mode === "video" ? toggleRec() : snap()));
+  ui.querySelectorAll(".tro-mode").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.m)));
+  ui.querySelector(".tro-rev-b").addEventListener("click", (e) => { const a = e.target.dataset && e.target.dataset.a; if (a === "retake") review(null); else if (a === "save") saveCap(); else if (a === "share") shareCap(); });
   ui.querySelector(".tro-go").addEventListener("click", start);
   ui.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
   document.body.appendChild(ui);
@@ -56,6 +59,8 @@ function texts() {
   ui.querySelector(".tro-x").setAttribute("aria-label", t("close"));
   ui.querySelector(".tro-snap").setAttribute("aria-label", t("snap"));
   ui.querySelector(".tro-priv").textContent = t("privacy");
+  ui.querySelectorAll(".tro-mode").forEach((b) => { b.textContent = t(b.dataset.m); });
+  ui.querySelectorAll(".tro-rev-b button").forEach((b) => { b.textContent = t(b.dataset.a); });
   ui.querySelector(".tro-perm h3").textContent = t("permT");
   ui.querySelector(".tro-pb").textContent = t("permB");
   const li = ui.querySelectorAll(".tro-perm li"); li[0].textContent = t("p1"); li[1].textContent = t("p2"); li[2].textContent = t("p3");
@@ -332,19 +337,76 @@ function loop() {
       window.__visorsFL.createFromOptions(fileset, opts("CPU")).then((l) => { landmarker = l; lastTs = -1; try { old.close(); } catch (e) {} }).catch(() => {});
     }
   }
+  if (recorder) mark(x, W, H);
   raf = requestAnimationFrame(loop);
 }
 
+// ---------- Captura: foto y video ----------
+let mode = "photo", recorder = null, chunks = [], recT0 = 0, recTimer = 0, cap = null;
+const REC_MAX = 30; // segundos
+function mark(x, W, H) {
+  x.save(); x.font = "600 " + Math.round(Math.min(W, H) * .045) + "px Cinzel, serif"; x.fillStyle = "rgba(243,227,194,.85)"; x.textAlign = "right"; x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 6;
+  x.fillText("VISORS", W - Math.min(W, H) * .04, H - Math.min(W, H) * .04); x.restore();
+}
+function setMode(m) {
+  if (recorder) return; mode = m;
+  ui.querySelectorAll(".tro-mode").forEach((b) => b.classList.toggle("on", b.dataset.m === m));
+  ui.querySelector(".tro-snap").classList.toggle("vid", m === "video");
+}
 function snap() {
-  const c = ui.querySelector(".tro-c"); if (!c.width) return;
+  const c = ui.querySelector(".tro-c"); if (!c.width || !stream) return;
   const fl = el("div", "tro-flash"); ui.querySelector(".tro-stage").appendChild(fl); setTimeout(() => fl.remove(), 600);
   const o = document.createElement("canvas"); o.width = c.width; o.height = c.height; const x = o.getContext("2d");
-  x.drawImage(c, 0, 0); x.font = "600 " + Math.round(c.width * .028) + "px Cinzel, serif"; x.fillStyle = "rgba(243,227,194,.85)"; x.textAlign = "right";
-  x.fillText("VISORS", c.width - c.width * .03, c.height - c.width * .03);
-  o.toBlob((b) => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "visors-tryon.png"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }, "image/png");
+  x.drawImage(c, 0, 0); mark(x, c.width, c.height);
+  o.toBlob((b) => { if (b) review({ blob: b, type: "image", name: "visors-tryon.jpg" }); }, "image/jpeg", .93);
+}
+function recMime() {
+  if (!window.MediaRecorder) return null;
+  const L = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+  for (const m of L) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {} }
+  return "";
+}
+function toggleRec() {
+  if (recorder) { try { recorder.stop(); } catch (e) {} return; }
+  const c = ui.querySelector(".tro-c"), mime = recMime();
+  if (mime === null || !c.captureStream || !stream) { const h = ui.querySelector(".tro-hint"); h.textContent = t("norec"); h.classList.add("show", "tip"); setTimeout(() => h.classList.remove("show", "tip"), 3000); return; }
+  let rec;
+  try { rec = new MediaRecorder(c.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 5000000 } : undefined); } catch (e) { return; }
+  chunks = []; recorder = rec;
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    clearInterval(recTimer); recorder = null; ui.classList.remove("recording");
+    const type = (rec.mimeType || mime || "video/webm").split(";")[0], blob = new Blob(chunks, { type }); chunks = [];
+    if (blob.size && ui.classList.contains("show")) review({ blob, type: "video", name: "visors-tryon." + (type.indexOf("mp4") >= 0 ? "mp4" : "webm") });
+  };
+  rec.start(250); recT0 = performance.now(); ui.classList.add("recording");
+  const lbl = ui.querySelector(".tro-rec b"); lbl.textContent = "0:00";
+  recTimer = setInterval(() => { const sec = Math.floor((performance.now() - recT0) / 1000); lbl.textContent = "0:" + String(sec).padStart(2, "0"); if (sec >= REC_MAX) toggleRec(); }, 250);
+}
+// Pantalla de revisión: ver la foto o el video y guardarlo, compartirlo o repetirlo
+function review(c) {
+  const rv = ui.querySelector(".tro-rev"), m = ui.querySelector(".tro-rev-m");
+  if (cap && cap.url) URL.revokeObjectURL(cap.url);
+  m.innerHTML = ""; cap = c; rv.classList.toggle("show", !!c);
+  if (!c) return;
+  c.url = URL.createObjectURL(c.blob); c.file = null;
+  try { c.file = new File([c.blob], c.name, { type: c.blob.type }); } catch (e) {}
+  const node = c.type === "video" ? document.createElement("video") : new Image();
+  if (c.type === "video") { node.controls = true; node.loop = true; node.muted = true; node.playsInline = true; node.setAttribute("playsinline", ""); node.autoplay = true; }
+  node.src = c.url; m.appendChild(node);
+  const can = !!(c.file && navigator.canShare && navigator.canShare({ files: [c.file] }));
+  ui.querySelector('.tro-rev-b [data-a="share"]').style.display = can ? "" : "none";
+}
+function saveCap() {
+  if (!cap) return; const a = document.createElement("a"); a.href = cap.url; a.download = cap.name; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500);
+}
+function shareCap() {
+  if (!cap || !cap.file) return; navigator.share({ files: [cap.file], title: "VISORS" }).catch(() => {});
 }
 
 function close() {
+  if (recorder) { try { recorder.stop(); } catch (e) {} }
+  if (ui) { review(null); ui.classList.remove("recording"); }
   cancelAnimationFrame(raf); raf = 0;
   if (stream) { stream.getTracks().forEach((tr) => tr.stop()); stream = null; }
   if (ui) { ui.classList.remove("show"); const v = ui.querySelector(".tro-v"); v.srcObject = null; perm(""); }

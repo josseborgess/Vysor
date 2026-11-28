@@ -390,3 +390,26 @@ html.tro-lock .vc-root{opacity:0;pointer-events:none}
 .tro-perm.bad .tro-cam svg{stroke:#E9967F}
 .tro-hint.tip{top:auto;bottom:150px;font-size:13px;max-width:86%;text-align:center}
 @media (max-width:640px){.tro-perm{padding:26px 18px;gap:11px}.tro-pb{font-size:14px}.tro-go{width:100%;max-width:320px}}
+
+/* Probador: foto / video, grabación y revisión */
+.tro-modes{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tro-mode{border:0;background:transparent;color:rgba(243,227,194,.75);font:600 11px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:8px 16px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
+.tro-mode.on{background:linear-gradient(180deg,#F3DDB0,#C9985A);color:#1A120A}
+.tro-snap.vid span{background:#E5484D}
+.tro.recording .tro-snap span{width:24px;height:24px;border-radius:7px;background:#E5484D}
+.tro.recording .tro-snap{border-color:#E5484D;animation:tro-recp 1.4s ease-in-out infinite}
+@keyframes tro-recp{50%{box-shadow:0 0 0 10px rgba(229,72,77,.18)}}
+.tro.recording .tro-strip,.tro.recording .tro-modes,.tro.recording .tro-priv{opacity:.25;pointer-events:none}
+.tro-rec{position:absolute;top:66px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:600 13px Inter,sans-serif;letter-spacing:.06em;z-index:2}
+.tro.recording .tro-rec{display:flex}.tro.recording .tro-name{display:none}
+.tro-rec i{width:9px;height:9px;border-radius:50%;background:#E5484D;animation:tro-blink 1s steps(2) infinite}
+@keyframes tro-blink{50%{opacity:.2}}
+.tro-rev{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;background:#0B0807}
+.tro-rev.show{display:flex;animation:fadein .3s both}
+.tro-rev-m{flex:1;min-height:0;display:grid;place-items:center;padding:14px}
+.tro-rev-m img,.tro-rev-m video{max-width:100%;max-height:100%;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.tro-rev-b{display:flex;gap:10px;justify-content:center;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+.tro-rev-b button{flex:1;max-width:190px;padding:14px 10px;border-radius:999px;border:1px solid rgba(217,183,122,.4);background:rgba(255,255,255,.04);color:#F3E3C2;font:600 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.tro-rev-b button.pri{border:0;color:#1A120A;background:linear-gradient(180deg,#F3DDB0,#C9985A)}
+@media (min-width:641px){.tro-modes{position:absolute;right:14px;bottom:148px}}
+@media (max-width:640px){.tro-modes{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(172px + env(safe-area-inset-bottom))}}
