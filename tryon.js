@@ -166,7 +166,7 @@ let scene = null, envC = null;
 function lightParams() {
   if (!light) return { lo: [0, 0, 0], gain: [1, 1, 1], dir: 0 };
   const lo = [light.lr, light.lg, light.lb].map((q) => Math.min(.22, q / 255 * .85));
-  const k = Math.min(1.06, Math.max(.55, light.lum / 125)), m = (light.r + light.g + light.b) / 3 || 1, hi = Math.min(1, Math.max(.72, light.hi / 255 + .06));
+  const k = Math.min(.94, Math.max(.5, light.lum / 140)), m = (light.r + light.g + light.b) / 3 || 1, hi = Math.min(1, Math.max(.72, light.hi / 255 + .06));
   const gain = [light.r, light.g, light.b].map((q, j) => (hi - lo[j]) * k * (1 + (q / m - 1) * .22));
   return { lo, gain, dir: Math.max(-1, Math.min(1, light.dir * 2.2)) };
 }
@@ -223,7 +223,7 @@ function draw3D(x, im, fit, s) {
     const tx = ttex[cur];
     if (tx && tx.complete && tx.naturalWidth) tc.drawImage(tx, 0, 0, TW, TH); else { tc.fillStyle = "rgb(" + fit.col + ")"; tc.fillRect(0, 0, TW, TH); }
     // volumen: una patilla es una barra redondeada → brillo arriba, sombra abajo
-    let g = tc.createLinearGradient(0, 0, 0, TH); g.addColorStop(0, "rgba(255,255,255,.10)"); g.addColorStop(.22, "rgba(255,255,255,.26)"); g.addColorStop(.45, "rgba(255,255,255,0)"); g.addColorStop(.7, "rgba(0,0,0,.12)"); g.addColorStop(1, "rgba(0,0,0,.5)");
+    let g = tc.createLinearGradient(0, 0, 0, TH); g.addColorStop(0, "rgba(255,255,255,.04)"); g.addColorStop(.22, "rgba(255,255,255,.11)"); g.addColorStop(.45, "rgba(255,255,255,0)"); g.addColorStop(.7, "rgba(0,0,0,.12)"); g.addColorStop(1, "rgba(0,0,0,.5)");
     tc.fillStyle = g; tc.fillRect(0, 0, TW, TH);
     // se oscurece al alejarse (queda a la sombra de la cabeza y del cabello)
     g = tc.createLinearGradient(0, 0, TW, 0); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.38)"); tc.fillStyle = g; tc.fillRect(0, 0, TW, TH);
@@ -336,15 +336,15 @@ const FRAG = [
   // capas traseras: grosor de la montura (más oscuras, sin cristal)
   "if(layer>.01){float ba=smoothstep(.35,.95,a)*(1.-smoothstep(.05,.4,k));vec3 b=(lo+col*gain)*(.62-.3*layer);gl_FragColor=vec4(b*ba,ba);return;}",
   // cara frontal: montura iluminada
-  "float fa=a*(1.-k);float lit=1.+p.x*(t.x-.5)*.5+(.45-t.y)*.18;col*=lit;col=lo+col*gain;",
+  "float fa=a*(1.-k);float lit=1.+p.x*(t.x-.5)*.4+(.45-t.y)*.09;col-=max(col-vec3(.62),0.)*.6;col*=lit;col=lo+col*gain;",
   // brillo que recorre la montura al mover la cabeza (material pulido)
-  "float g=dot(gain,vec3(.333));float sh=smoothstep(.16,0.,abs(t.x-.5-p.y*1.3+p.x*.18))*smoothstep(.75,.0,t.y);col+=vec3(g)*sh*.16;",
+  "float g=dot(gain,vec3(.333));float sh=smoothstep(.16,0.,abs(t.x-.5-p.y*1.3+p.x*.18))*smoothstep(.75,.0,t.y);col+=vec3(g)*sh*.06;",
   // reflejos del cristal: entorno + franja diagonal + brillos propios del lente
   "vec2 sc=gl_FragCoord.xy/res;sc.y=1.-sc.y;",
   "vec3 env=texture2D(e,vec2(clamp(1.-sc.x+p.y*.35,0.,1.),clamp(sc.y*.7+.05-p.z*.3,0.,1.))).rgb;",
   "float lx=fract(t.x*2.);float q=lx*.8-t.y*.55+p.y*.6-p.x*.12;float band=smoothstep(.13,0.,abs(q-.02))*.55+smoothstep(.045,0.,abs(q-.24))*.35;",
   "float hl=max(0.,dot(c.rgb/a,vec3(.333))-dot(lens,vec3(.333))*1.25);",
-  "vec3 r=env*env*(refl*.6+fres*.16)+vec3(g)*((1.-t.y)*.03+band*.06+hl*.05*(1.-grad));",
+  "vec3 r=env*env*(refl*.4+fres*.1)+vec3(g)*((1.-t.y)*.012+band*.03+hl*.03*(1.-grad));",
   "vec3 o=col*fa+r*k;o+=(rnd(gl_FragCoord.xy)-.5)*.03*fa;float oa=clamp(fa+k*(dot(r,vec3(.333))*.7+fres*.08),0.,1.);",
   "o=clamp(o,0.,1.);oa=max(oa,max(o.r,max(o.g,o.b)));gl_FragColor=vec4(o,oa);}"
 ].join("\n");
