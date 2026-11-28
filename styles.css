@@ -413,3 +413,19 @@ html.tro-lock .vc-root{opacity:0;pointer-events:none}
 .tro-rev-b button.pri{border:0;color:#1A120A;background:linear-gradient(180deg,#F3DDB0,#C9985A)}
 @media (min-width:641px){.tro-modes{position:absolute;right:14px;bottom:148px}}
 @media (max-width:640px){.tro-modes{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(172px + env(safe-area-inset-bottom))}}
+
+/* Probador: recomendación según el tipo de rostro */
+.tro-reco{position:absolute;left:14px;top:66px;z-index:2;max-width:270px;padding:12px 14px 13px;border-radius:18px;background:rgba(14,10,7,.62);border:1px solid rgba(217,183,122,.32);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#E8DCC6;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.tro-reco.show{opacity:1;transform:none;pointer-events:auto}
+.tro-reco-k{display:block;font:500 9.5px Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#B9A07A}
+.tro-reco-s{display:block;margin-top:3px;font:500 19px 'Cinzel',serif;letter-spacing:.05em;color:#F3E3C2}
+.tro-reco-w{margin:5px 0 9px;font:400 12px/1.45 Inter,sans-serif;color:#D8CBB4}
+.tro-reco-b{border:0;border-radius:999px;padding:8px 14px;cursor:pointer;font:600 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#1A120A;background:linear-gradient(180deg,#F3DDB0,#C9985A)}
+.tro-th{position:relative}
+.tro-th.rec{border-color:rgba(217,183,122,.75)}
+.tro-th.rec:after{content:"★";position:absolute;top:-7px;right:-5px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:10px;color:#1A120A;background:linear-gradient(180deg,#F3DDB0,#C9985A);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.tro-strip{padding-top:9px}
+.tro.recording .tro-reco{opacity:0}
+@media (max-width:640px){.tro-reco{left:10px;right:10px;top:60px;max-width:none;padding:10px 12px;display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center}.tro-reco-k,.tro-reco-s,.tro-reco-w{grid-column:1}.tro-reco-w{margin:3px 0 0;font-size:11.5px}.tro-reco-b{grid-column:2;grid-row:1/4;max-width:112px;line-height:1.3;padding:9px 11px}.tro-reco-s{font-size:16px}.tro-name{top:182px}}
+.tro-reco-ok{display:none;margin:0 0 9px;font:600 11px Inter,sans-serif;letter-spacing:.06em;color:#9FE0A8}
+@media (max-width:640px){.tro-reco-ok{grid-column:1;margin:4px 0 0}}
