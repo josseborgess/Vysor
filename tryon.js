@@ -21,10 +21,10 @@ let ui = null, landmarker = null, fileset = null, delegate = "GPU", seenFace = f
 const T = {
   en: { title: "Virtual try-on", loading: "Preparing the try-on…", allow: "Allow camera access to see how they look on you.", denied: "We couldn't access your camera. Check your browser permissions and try again.", noface: "Center your face in the frame", privacy: "Processed only on your device · nothing is uploaded", snap: "Take photo", close: "Close", saved: "Photo saved", permT: "Try them on with your camera", permB: "To place the glasses on your face we need your camera. When your browser asks, tap “Allow”.", p1: "Live video stays on your device", p2: "Nothing is recorded or uploaded", p3: "Turns off as soon as you close", go: "Allow camera", retry: "Try again", deniedT: "Camera blocked", hIOS: "iPhone: Settings › Safari › Camera › Allow, then reload this page.", hAnd: "Android: tap the lock icon next to the address › Permissions › Camera › Allow.", hDesk: "Computer: click the lock/camera icon in the address bar › Camera › Allow, then try again.", nocam: "We couldn't find a camera on this device.", busy: "Your camera is being used by another app. Close it and try again.", insecure: "The camera only works on the secure (https) version of the site.", recoT: "Your face shape", recoBtn: "Try your best match", recoOk: "Great match for your face", recoScan: "Look straight at the camera to get your recommendation…",
     shapes: { oval: "Oval", round: "Round", square: "Square", heart: "Heart", oblong: "Long", diamond: "Diamond" },
-    why: { oval: "Balanced proportions: almost every style suits you, especially oversized frames.", round: "Angular, structured frames add definition to soft features.", square: "Curved, rounded frames soften a strong jawline.", heart: "Frames that are wider at the bottom or softly rounded balance a broader forehead.", oblong: "Tall, oversized frames shorten and balance a longer face.", diamond: "Cat-eye and oval frames highlight your cheekbones." }, photo: "Photo", video: "Video", save: "Save", share: "Share", retake: "Retake", rec: "Recording", norec: "Video recording isn't available in this browser.", light: "Tip: face a window or a light for the most realistic look" },
+    why: { oval: "Balanced proportions: almost every style suits you, especially oversized frames.", round: "Angular, structured frames add definition to soft features.", square: "Curved, rounded frames soften a strong jawline.", heart: "Frames that are wider at the bottom or softly rounded balance a broader forehead.", oblong: "Tall, oversized frames shorten and balance a longer face.", diamond: "Cat-eye and oval frames highlight your cheekbones." }, scanT: "Analyzing your face", mW: "Width", mL: "Length", mJ: "Jaw", mPD: "Pupil distance", fitOk: "Fitted to your face", again: "Analyze again", shapeIs: "Face shape", photo: "Photo", video: "Video", save: "Save", share: "Share", retake: "Retake", rec: "Recording", norec: "Video recording isn't available in this browser.", light: "Tip: face a window or a light for the most realistic look" },
   es: { title: "Probador virtual", loading: "Preparando el probador…", allow: "Permite el acceso a la cámara para ver cómo te quedan.", denied: "No pudimos acceder a tu cámara. Revisa los permisos del navegador e inténtalo de nuevo.", noface: "Centra tu rostro en la cámara", privacy: "Se procesa solo en tu dispositivo · no se sube nada", snap: "Tomar foto", close: "Cerrar", saved: "Foto guardada", permT: "Pruébatelas con tu cámara", permB: "Para colocar las gafas en tu rostro necesitamos tu cámara. Cuando el navegador te pregunte, toca “Permitir”.", p1: "El video en vivo se queda en tu dispositivo", p2: "No se graba ni se sube nada", p3: "Se apaga apenas cierras", go: "Permitir cámara", retry: "Intentar de nuevo", deniedT: "Cámara bloqueada", hIOS: "iPhone: Ajustes › Safari › Cámara › Permitir, y recarga esta página.", hAnd: "Android: toca el candado junto a la dirección › Permisos › Cámara › Permitir.", hDesk: "Computador: haz clic en el candado o ícono de cámara de la barra de direcciones › Cámara › Permitir, y vuelve a intentar.", nocam: "No encontramos una cámara en este dispositivo.", busy: "Otra aplicación está usando la cámara. Ciérrala e inténtalo de nuevo.", insecure: "La cámara solo funciona en la versión segura (https) del sitio.", recoT: "Tu tipo de rostro", recoBtn: "Probar la ideal para ti", recoOk: "Ideal para tu rostro", recoScan: "Mira de frente a la cámara para darte tu recomendación…",
     shapes: { oval: "Ovalado", round: "Redondo", square: "Cuadrado", heart: "Corazón", oblong: "Alargado", diamond: "Diamante" },
-    why: { oval: "Proporciones equilibradas: te queda casi todo, sobre todo las monturas grandes.", round: "Las monturas rectas y angulares le dan definición a tus rasgos suaves.", square: "Las monturas curvas y redondeadas suavizan una mandíbula marcada.", heart: "Las monturas más anchas abajo o de líneas suaves equilibran una frente amplia.", oblong: "Las monturas altas y grandes acortan y equilibran un rostro largo.", diamond: "Las cat-eye y ovaladas resaltan tus pómulos." }, photo: "Foto", video: "Video", save: "Guardar", share: "Compartir", retake: "Repetir", rec: "Grabando", norec: "Este navegador no permite grabar video.", light: "Consejo: mírate de frente a una ventana o una luz para un resultado más real" }
+    why: { oval: "Proporciones equilibradas: te queda casi todo, sobre todo las monturas grandes.", round: "Las monturas rectas y angulares le dan definición a tus rasgos suaves.", square: "Las monturas curvas y redondeadas suavizan una mandíbula marcada.", heart: "Las monturas más anchas abajo o de líneas suaves equilibran una frente amplia.", oblong: "Las monturas altas y grandes acortan y equilibran un rostro largo.", diamond: "Las cat-eye y ovaladas resaltan tus pómulos." }, scanT: "Analizando tu rostro", mW: "Ancho", mL: "Largo", mJ: "Mandíbula", mPD: "Distancia pupilar", fitOk: "Ajustadas a tu rostro", again: "Analizar de nuevo", shapeIs: "Rostro", photo: "Foto", video: "Video", save: "Guardar", share: "Compartir", retake: "Repetir", rec: "Grabando", norec: "Este navegador no permite grabar video.", light: "Consejo: mírate de frente a una ventana o una luz para un resultado más real" }
 };
 const t = (k) => (T[lang] || T.en)[k];
 
@@ -40,7 +40,7 @@ function build() {
     '<div class="tro-msg"><div class="tro-spin"></div><p></p></div><div class="tro-hint"></div>' +
     '<div class="tro-perm"><div class="tro-cam"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="13" width="28" height="22" rx="6"/><path d="M33 21l10-6v18l-10-6z"/><circle cx="19" cy="24" r="5"/></svg></div><h3></h3><p class="tro-pb"></p><ul><li></li><li></li><li></li></ul><button class="tro-go"></button><p class="tro-help"></p></div>' +
     '<div class="tro-top"><span class="tro-title"></span><button class="tro-x" aria-label="">✕</button></div>' +
-    '<div class="tro-reco"><span class="tro-reco-k"></span><b class="tro-reco-s"></b><p class="tro-reco-w"></p><span class="tro-reco-ok"></span><button class="tro-reco-b"></button></div>' +
+    '<div class="tro-reco"><span class="tro-reco-k"></span><b class="tro-reco-s"></b><p class="tro-reco-w"></p><span class="tro-reco-ok"></span><button class="tro-reco-b"></button><button class="tro-reco-a"></button></div>' +
     '<div class="tro-name"></div><div class="tro-rec"><i></i><b>0:00</b></div>' +
     '<div class="tro-rev"><div class="tro-rev-m"></div><div class="tro-rev-b"><button data-a="retake"></button><button data-a="share"></button><button class="pri" data-a="save"></button></div></div>' +
     '<div class="tro-bottom"><div class="tro-strip"></div><div class="tro-modes" role="tablist"><button class="tro-mode on" data-m="photo"></button><button class="tro-mode" data-m="video"></button></div><button class="tro-snap" aria-label=""><span></span></button><p class="tro-priv"></p></div></div>';
@@ -56,6 +56,7 @@ function build() {
   ui.querySelector(".tro-rev-b").addEventListener("click", (e) => { const a = e.target.dataset && e.target.dataset.a; if (a === "retake") review(null); else if (a === "save") saveCap(); else if (a === "share") shareCap(); });
   ui.querySelector(".tro-go").addEventListener("click", start);
   ui.querySelector(".tro-reco-b").addEventListener("click", () => { if (reco) select(reco.order[0]); });
+  ui.querySelector(".tro-reco-a").addEventListener("click", rescan);
   ui.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
   document.body.appendChild(ui);
 }
@@ -95,7 +96,7 @@ function select(i) {
   cur = i; loadImg(i);
   ui.querySelectorAll(".tro-th").forEach((b) => b.classList.toggle("on", Number(b.dataset.i) === i));
   const n = names()[i] || ""; const nm = ui.querySelector(".tro-name"); nm.textContent = n; nm.classList.remove("in"); void nm.offsetWidth; nm.classList.add("in");
-  okReco();
+  okReco(); if (scan.done) fitT0 = performance.now();
   const on = ui.querySelector(".tro-th.on"); if (on) on.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
 }
 
@@ -145,7 +146,7 @@ async function start() {
   msg(t("loading"), true);
   try { await prepare(); } catch (e) { console.error(e); msg(t("denied"), false); return; }
   if (!stream) return; // se cerró mientras cargaba
-  msg("", false); smooth = null; light = null; frame = 0; startT = performance.now(); reco = null; faceAcc = []; showReco();
+  msg("", false); smooth = null; light = null; frame = 0; startT = performance.now(); reco = null; faceAcc = []; scan = { p: 0, done: false, last: 0 }; fitT0 = 0; showReco();
   const h = ui.querySelector(".tro-hint"); h.textContent = t("light"); h.classList.add("show", "tip"); setTimeout(() => { h.classList.remove("tip", "show"); }, 3500);
   loop();
 }
@@ -224,16 +225,82 @@ function faceSample(lm, W, H, R, D) {
   const order = IDS.slice().sort((a, b) => STYLE[b][shape] - STYLE[a][shape]);
   reco = { shape, order, best: IDS.filter((i) => STYLE[i][shape] >= 3) };
   if (!reco.best.length) reco.best = [order[0]];
-  showReco();
+  if (scan.done) showReco();
 }
 function okReco() { const o = ui && ui.querySelector(".tro-reco-ok"); if (!o) return; const y = !!(reco && reco.best.indexOf(cur) >= 0); o.textContent = y ? "✓ " + t("recoOk") : ""; o.style.display = y ? "block" : "none"; }
 function showReco() {
   const b = ui.querySelector(".tro-reco");
   if (!reco) { b.classList.remove("show"); ui.querySelectorAll(".tro-th").forEach((q) => q.classList.remove("rec")); return; }
   ui.querySelector(".tro-reco-k").textContent = t("recoT"); ui.querySelector(".tro-reco-s").textContent = t("shapes")[reco.shape];
-  ui.querySelector(".tro-reco-w").textContent = t("why")[reco.shape]; ui.querySelector(".tro-reco-b").textContent = t("recoBtn");
+  ui.querySelector(".tro-reco-w").textContent = t("why")[reco.shape]; ui.querySelector(".tro-reco-b").textContent = t("recoBtn"); ui.querySelector(".tro-reco-a").textContent = "↻ " + t("again");
   ui.querySelectorAll(".tro-th").forEach((q) => q.classList.toggle("rec", reco.best.indexOf(Number(q.dataset.i)) >= 0));
   okReco(); b.classList.add("show");
+}
+
+// ---------- Experiencia: análisis del rostro y confirmación de ajuste (se dibuja en la imagen, así sale en fotos y videos) ----------
+let scan = { p: 0, done: false, last: 0 }, fitT0 = 0;
+const OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109, 10];
+function rescan() { reco = null; faceAcc = []; scan = { p: 0, done: false, last: 0 }; showReco(); }
+function pill(x, text, cx, cy, u, al) {
+  x.font = "600 " + u + "px Inter, sans-serif"; const w = x.measureText(text).width + u * 1.3, h = u * 1.9;
+  x.globalAlpha = al; x.fillStyle = "rgba(10,7,5,.72)"; x.beginPath(); if (x.roundRect) x.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2); else x.rect(cx - w / 2, cy - h / 2, w, h); x.fill();
+  x.strokeStyle = "rgba(217,183,122,.55)"; x.lineWidth = Math.max(1, u * .07); x.stroke();
+  x.fillStyle = "#F3E3C2"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, cx, cy + u * .05); x.globalAlpha = 1;
+}
+function drawScan(x, lm, W, H, p) {
+  const Q = (k) => [(1 - lm[k].x) * W, lm[k].y * H], dd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const a = Q(234), b = Q(454), top = Q(10), chin = Q(152), fw = dd(a, b), u = Math.max(11, fw * .05), fin = Math.min(1, p * 7), fout = p > .93 ? (1 - p) / .07 : 1, A = fin * fout;
+  x.save(); x.lineCap = "round"; x.lineJoin = "round";
+  // línea de escaneo que recorre el rostro
+  const sy = top[1] + (chin[1] - top[1]) * (.5 - .5 * Math.cos(p * Math.PI * 3)), x0 = Math.min(a[0], b[0]) - fw * .06, x1 = Math.max(a[0], b[0]) + fw * .06;
+  // malla de puntos del rostro: se encienden al pasar la línea
+  for (let k = 0; k < 468; k += 2) {
+    const q = Q(k), g = Math.max(0, 1 - Math.abs(q[1] - sy) / (fw * .16));
+    x.fillStyle = "rgba(243,221,176," + ((.38 + .6 * g) * A).toFixed(3) + ")"; x.beginPath(); x.arc(q[0], q[1], Math.max(1.1, fw * (.006 + .006 * g)), 0, 6.3); x.fill();
+  }
+  let g = x.createLinearGradient(0, sy - fw * .14, 0, sy + fw * .14); g.addColorStop(0, "rgba(217,183,122,0)"); g.addColorStop(.5, "rgba(217,183,122," + (.3 * A) + ")"); g.addColorStop(1, "rgba(217,183,122,0)");
+  x.fillStyle = g; x.fillRect(x0, sy - fw * .14, x1 - x0, fw * .28);
+  x.strokeStyle = "rgba(255,240,205," + (.95 * A) + ")"; x.lineWidth = Math.max(1.5, fw * .006); x.shadowColor = "rgba(217,183,122,.9)"; x.shadowBlur = fw * .04;
+  x.beginPath(); x.moveTo(x0, sy); x.lineTo(x1, sy); x.stroke(); x.shadowBlur = 0;
+  // contorno del rostro, trazado poco a poco
+  const n = Math.max(2, Math.floor(OVAL.length * Math.min(1, p / .45)));
+  x.strokeStyle = "rgba(217,183,122," + (.85 * A) + ")"; x.lineWidth = Math.max(1.5, fw * .007); x.beginPath();
+  for (let k = 0; k < n; k++) { const q = Q(OVAL[k]); if (k) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); } x.stroke();
+  // esquinas de encuadre
+  const bx0 = x0 - fw * .04, bx1 = x1 + fw * .04, by0 = top[1] - fw * .12, by1 = chin[1] + fw * .08, c = fw * .1;
+  x.strokeStyle = "rgba(243,227,194," + (.9 * A) + ")"; x.lineWidth = Math.max(2, fw * .009); x.beginPath();
+  [[bx0, by0, 1, 1], [bx1, by0, -1, 1], [bx0, by1, 1, -1], [bx1, by1, -1, -1]].forEach((k) => { x.moveTo(k[0] + c * k[2], k[1]); x.lineTo(k[0], k[1]); x.lineTo(k[0], k[1] + c * k[3]); }); x.stroke();
+  // medidas reales: el iris humano mide ~11,7 mm, eso da la escala en milímetros
+  let mm = 0; if (lm.length >= 478) { const ip = (dd(Q(469), Q(471)) + dd(Q(474), Q(476))) / 2; if (ip > 2) mm = 11.7 / ip; }
+  const cmv = (px) => (mm ? (px * mm / 10).toFixed(1).replace(".", lang === "es" ? "," : ".") + " cm" : Math.round(px / fw * 100) + "%");
+  const meas = (i0, i1, label, st, off, val) => {
+    if (p < st) return; const pr = Math.min(1, (p - st) / .1), m0 = Q(i0), m1 = Q(i1), e = [m0[0] + (m1[0] - m0[0]) * pr, m0[1] + (m1[1] - m0[1]) * pr];
+    x.strokeStyle = "rgba(255,255,255," + (.95 * fout) + ")"; x.lineWidth = Math.max(1.5, fw * .006); x.setLineDash([fw * .02, fw * .014]); x.beginPath(); x.moveTo(m0[0], m0[1]); x.lineTo(e[0], e[1]); x.stroke(); x.setLineDash([]);
+    x.fillStyle = "rgba(243,221,176," + fout + ")"; [m0, e].forEach((q) => { x.beginPath(); x.arc(q[0], q[1], fw * .012, 0, 6.3); x.fill(); });
+    if (pr >= 1) pill(x, label + "  " + (val || cmv(dd(m0, m1))), (m0[0] + m1[0]) / 2 + off[0] * fw, (m0[1] + m1[1]) / 2 + off[1] * fw, u * .82, Math.min(1, (p - st - .1) / .05) * fout);
+  };
+  meas(234, 454, t("mW"), .2, [0, -.07]);
+  meas(10, 152, t("mL"), .34, [.3, .12]);
+  meas(172, 397, t("mJ"), .48, [0, .08]);
+  if (lm.length >= 478) meas(468, 473, t("mPD"), .62, [0, .2], mm ? Math.round(dd(Q(468), Q(473)) * mm) + " mm" : "");
+  // estado
+  const done = p > .86 && reco, txt = done ? t("shapeIs") + ": " + t("shapes")[reco.shape] + "  ✓" : t("scanT") + "  " + Math.round(p * 100) + "%";
+  pill(x, txt.toUpperCase(), (a[0] + b[0]) / 2, by0 - u * 1.6, u * .9, fin);
+  x.restore();
+}
+function drawFit(x, s, tm) {
+  if (tm > 2300) return;
+  const fw = s[12], cx = s[0], cy = s[1] - fw * .66, r = fw * .085, u = Math.max(11, fw * .05), al = tm > 1900 ? 1 - (tm - 1900) / 400 : 1;
+  const k1 = Math.min(1, Math.max(0, (tm - 200) / 420)), k2 = Math.min(1, Math.max(0, (tm - 560) / 280));
+  x.save(); x.globalAlpha = al; x.lineCap = "round"; x.lineJoin = "round";
+  x.fillStyle = "rgba(10,7,5,.6)"; x.beginPath(); x.arc(cx, cy, r, 0, 6.3); x.fill();
+  x.strokeStyle = "#E7C98C"; x.lineWidth = Math.max(2, r * .16); x.shadowColor = "rgba(217,183,122,.8)"; x.shadowBlur = r * .5;
+  x.beginPath(); x.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k1); x.stroke();
+  if (k2 > 0) { const p0 = [cx - r * .42, cy + r * .02], p1 = [cx - r * .1, cy + r * .36], p2 = [cx + r * .46, cy - r * .32], h = Math.min(1, k2 * 2), j = Math.max(0, k2 * 2 - 1);
+    x.beginPath(); x.moveTo(p0[0], p0[1]); x.lineTo(p0[0] + (p1[0] - p0[0]) * h, p0[1] + (p1[1] - p0[1]) * h); if (j > 0) x.lineTo(p1[0] + (p2[0] - p1[0]) * j, p1[1] + (p2[1] - p1[1]) * j); x.stroke(); }
+  x.shadowBlur = 0;
+  if (tm > 760) pill(x, (reco && reco.best.indexOf(cur) >= 0 ? t("recoOk") : t("fitOk")).toUpperCase(), cx, cy - r - u * 1.5, u * .82, Math.min(1, (tm - 760) / 250) * al);
+  x.restore();
 }
 
 // ---------- Motor 3D ----------
@@ -435,8 +502,17 @@ function loop() {
     }
     if (frame++ % 12 === 0) sampleLight(v, W, H, (eA[0] + eB[0]) / 2, (eA[1] + eB[1]) / 2, fw);
     faceSample(lm, W, H, R, D);
-    const im = imgs[cur], fit = FIT[cur] || FIT[0];
-    if (im && im.complete && im.naturalWidth) draw3D(x, im, fit, smooth);
+    const im = imgs[cur], fit = FIT[cur] || FIT[0], now = performance.now();
+    if (!scan.done) {
+      // experiencia de análisis: avanza solo mientras hay un rostro en cámara
+      scan.p = Math.min(1, scan.p + Math.min(60, scan.last ? now - scan.last : 16) / 3600); scan.last = now;
+      drawScan(x, lm, W, H, scan.p);
+      if (scan.p >= 1) { scan.done = true; fitT0 = now; if (reco) showReco(); }
+    } else if (im && im.complete && im.naturalWidth) {
+      const ft = now - fitT0;
+      x.globalAlpha = Math.min(1, Math.max(0, ft / 420)); draw3D(x, im, fit, smooth); x.globalAlpha = 1;
+      drawFit(x, smooth, ft);
+    }
     seenFace = true;
   } else {
     if (!tip) { hint.textContent = t("noface"); hint.classList.add("show"); }
