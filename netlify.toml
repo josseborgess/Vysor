@@ -1,6 +1,6 @@
 [build]
   publish = "dist"
-  command = "rm -rf dist && mkdir dist && cp -r index.html gracias.html pedidos.html robots.txt catalog.json app.js chat.js fx.js intro.js liquidnav.js pedidos.js gracias.js styles.css chat.css img vendor dist/"
+  command = "rm -rf dist && mkdir dist && cp -r index.html gracias.html pedidos.html robots.txt catalog.json app.js chat.js fx.js intro.js liquidnav.js pedidos.js gracias.js tryon.js styles.css chat.css img vendor dist/"
 
 [functions]
   directory = "netlify/functions"

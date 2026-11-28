@@ -373,3 +373,20 @@ html.tro-lock,html.tro-lock body{overflow:hidden}
 .tryon-btn{margin-top:-8px}
 @media (max-width:640px){.tro{padding:0}.tro-stage{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0;border:0}.tro-snap{bottom:calc(100px + env(safe-area-inset-bottom));right:50%;transform:translateX(50%)}.tro-bottom{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.tro-th{width:64px;height:44px}}
 html.tro-lock .vc-root{opacity:0;pointer-events:none}
+
+/* Probador: tarjeta de permiso de cámara */
+.tro-perm{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:34px 26px;text-align:center;background:radial-gradient(70% 70% at 50% 40%,#2A1C10,#0B0807 75%);color:#E8DCC6;z-index:3}
+.tro-cam{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(217,183,122,.45);background:rgba(217,183,122,.08);box-shadow:0 0 40px rgba(217,183,122,.18);animation:tro-pulse 2.6s ease-in-out infinite}
+.tro-cam svg{width:38px;height:38px;fill:none;stroke:#D9B77A;stroke-width:2.2;stroke-linejoin:round}
+@keyframes tro-pulse{50%{box-shadow:0 0 0 12px rgba(217,183,122,.06),0 0 50px rgba(217,183,122,.28)}}
+.tro-perm h3{margin:4px 0 0;font:500 clamp(20px,3vw,28px) 'Cinzel',serif;letter-spacing:.06em;color:#F3E3C2}
+.tro-pb{max-width:440px;margin:0;font:400 15px/1.6 Inter,sans-serif;color:#D8CBB4}
+.tro-perm ul{list-style:none;margin:4px 0 6px;padding:0;display:flex;flex-direction:column;gap:7px;font:400 13.5px Inter,sans-serif;color:#BFAF92}
+.tro-perm li:before{content:"✓";color:#D9B77A;margin-right:9px}
+.tro-go{margin-top:6px;padding:15px 34px;border-radius:999px;border:0;cursor:pointer;font:600 14px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1A120A;background:linear-gradient(180deg,#F3DDB0,#C9985A);box-shadow:0 12px 34px rgba(201,152,90,.35);transition:transform .25s,box-shadow .25s}
+.tro-go:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(201,152,90,.5)}
+.tro-help{max-width:440px;margin:0;font:400 13px/1.55 Inter,sans-serif;color:#E9C98F}
+.tro-perm.bad .tro-cam{border-color:rgba(230,120,100,.5);background:rgba(230,120,100,.08);animation:none}
+.tro-perm.bad .tro-cam svg{stroke:#E9967F}
+.tro-hint.tip{top:auto;bottom:150px;font-size:13px;max-width:86%;text-align:center}
+@media (max-width:640px){.tro-perm{padding:26px 18px;gap:11px}.tro-pb{font-size:14px}.tro-go{width:100%;max-width:320px}}
