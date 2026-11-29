@@ -443,3 +443,16 @@ html.tro-lock .vc-root{opacity:0;pointer-events:none}
 .vc-root:not(.vc-open) .vc-fab{transition:opacity .35s}
 html.scrolling .vc-root:not(.vc-open) .vc-fab{opacity:.22}
 @media (max-width:640px){.vc-root:not(.vc-open) .vc-fab{width:42px;height:42px}}
+
+/* Filtros de Luxury */
+.filters{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-width:420px}
+.frow{display:flex;align-items:center;gap:10px}
+.fk{flex:none;width:52px;font:500 10px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#B9A07A}
+.fchips{display:flex;gap:6px;flex-wrap:wrap}
+.fchip{border:1px solid rgba(217,183,122,.28);background:rgba(255,255,255,.03);color:#D8CBB4;font:500 12px Inter,sans-serif;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .25s,color .25s,border-color .25s,transform .2s}
+.fchip:hover{transform:translateY(-1px);border-color:rgba(217,183,122,.6)}
+.fchip.on{background:linear-gradient(180deg,#F3DDB0,#C9985A);color:#1A120A;border-color:transparent}
+.fchip.off{opacity:.3;cursor:default}
+.fcount{font:400 11px Inter,sans-serif;color:#8B7A5E;letter-spacing:.06em}
+.shipnote{margin:0;font:400 12px/1.5 Inter,sans-serif;color:#B9A07A}
+@media (max-width:640px){.filters{max-width:none}.fchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.fchips::-webkit-scrollbar{display:none}.frow{min-width:0}.fk{width:46px}}

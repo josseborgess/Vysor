@@ -6,15 +6,15 @@
 
   // ===================== CONFIGURACIÓN (editar aquí) =====================
   var SUPPORT = {
-    whatsapp: "",            // Número de soporte con código de país, solo dígitos. Ej: "13055551234"
+    whatsapp: (window.VISORS && window.VISORS.whatsapp) || "",            // Número de soporte con código de país, solo dígitos. Ej: "13055551234"
     email: "",               // Correo de soporte. Ej: "soporte@vysor.shop"
     hours: { es: "Lunes a sábado, 9:00 a 18:00 (hora de Miami)", en: "Monday to Saturday, 9am to 6pm (Miami time)" }
   };
   // Textos de políticas: CONFIRMAR CON CÉSAR antes de vender en modo real.
   var POLICY = {
     shipping: {
-      es: "Enviamos a Estados Unidos y Ecuador. Al confirmar tu pago te escribimos para coordinar la entrega y te enviamos el número de guía para que sigas tu paquete.",
-      en: "We ship to the United States and Ecuador. Once your payment is confirmed we contact you to coordinate delivery and send you a tracking number."
+      es: "Enviamos desde Estados Unidos y siempre tenemos stock: a Ecuador tu pedido llega en 1 a 2 días. Al confirmar tu pago te escribimos para coordinar la entrega.",
+      en: "We ship from the United States and always keep stock: orders to Ecuador arrive in 1 to 2 days. Once your payment is confirmed we contact you to coordinate delivery."
     },
     returns: {
       es: "Si tu producto llega con un defecto o no es lo que pediste, escríbenos con tu número de pedido y lo revisamos contigo. Los productos de marca tienen la garantía de su fabricante.",
