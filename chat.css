@@ -50,3 +50,10 @@
 @media (max-width:640px){.vc-root{right:14px;bottom:14px}.vc-fab{width:46px;height:46px}.vc-tip{display:none}.vc-panel{height:calc(100vh - 24px)}}
 
 .vc-ctry{margin-right:6px;background:linear-gradient(180deg,#F3DDB0,#C9985A)!important;color:#1A120A!important;border-color:transparent!important}
+
+/* Tamaño del chat: más compacto y siempre dentro de la pantalla (también en navegadores de Instagram/TikTok) */
+.vc-panel{width:min(350px,calc(100vw - 24px));height:min(520px,calc(100vh - 60px));height:min(520px,calc(100dvh - 60px))}
+@media (max-width:640px){
+  .vc-panel{width:min(340px,calc(100vw - 28px));height:min(440px,calc(100vh - 240px));height:min(440px,calc(100dvh - 190px));border-radius:20px}
+  .vc-head{padding:12px 14px 10px}.vc-log{padding:12px;gap:7px}.vc-msg{font-size:13.5px;padding:8px 12px}.vc-chip{font-size:12px;padding:6px 11px}
+}
