@@ -32,7 +32,8 @@
       open: "¿Dudas? Pregúntame", title: "Asistente VISORS", sub: "Respuestas al instante · soporte humano si lo necesitas",
       hello: "¡Hola! Soy el asistente de VISORS. Hoy tenemos disponible nuestra colección de lujo (Gucci, Chanel, Bottega Veneta, Cartier, Prada, Miu Miu y Ferragamo). Puedo ayudarte con modelos, envíos, pagos o garantía. ¿Qué necesitas?",
       ph: "Escribe tu pregunta…", send: "Enviar", close: "Cerrar",
-      chips: ["Ver colección de lujo", "Envíos", "Formas de pago", "Garantía y cambios", "Tengo un problema con mi producto"],
+      tryQ: "Con el probador en vivo ves cómo te queda cada modelo con tu cámara. Analiza tu tipo de rostro y te marca con una estrella las gafas que más te favorecen. La cámara se procesa solo en tu dispositivo.", tryBtn: "Abrir el probador en vivo", tryCard: "Probármelas",
+      chips: ["Ver colección de lujo", "¿Cuál me queda mejor?", "Envíos", "Formas de pago", "Garantía y cambios", "Tengo un problema con mi producto"],
       pay: "Pagas en la página segura de Stripe, la misma plataforma que usan Amazon y Shopify. Aceptamos tarjetas de crédito y débito, Apple Pay y Google Pay. Los datos de tu tarjeta van directo a Stripe: nosotros nunca los vemos ni los guardamos.",
       safe: "Tu compra es segura: el pago se procesa en Stripe con cifrado de nivel bancario, tu banco puede pedirte confirmación extra (3D Secure) y recibes el recibo de Stripe en tu correo.",
       order: "Al pagar, Stripe te envía el recibo a tu correo. Después te contactamos con el número de guía. Si quieres saber el estado de tu pedido, te paso con soporte; ten a mano el correo con el que compraste.",
@@ -64,7 +65,8 @@
       open: "Questions? Ask me", title: "VISORS Assistant", sub: "Instant answers · human support when you need it",
       hello: "Hi! I'm the VISORS assistant. Our luxury collection is available now (Gucci, Chanel, Bottega Veneta, Cartier, Prada, Miu Miu and Ferragamo). I can help with models, shipping, payments or warranty. What do you need?",
       ph: "Type your question…", send: "Send", close: "Close",
-      chips: ["See the luxury collection", "Shipping", "Payment options", "Warranty & returns", "I have a problem with my product"],
+      tryQ: "With the live try-on you see how each model looks on you through your camera. It analyzes your face shape and stars the frames that suit you best. The camera is processed only on your device.", tryBtn: "Open the live try-on", tryCard: "Try them on",
+      chips: ["See the luxury collection", "Which suits me best?", "Shipping", "Payment options", "Warranty & returns", "I have a problem with my product"],
       pay: "You pay on Stripe's secure checkout, the same platform used by Amazon and Shopify. We accept credit and debit cards, Apple Pay and Google Pay. Your card details go straight to Stripe: we never see or store them.",
       safe: "Your purchase is safe: payment is processed by Stripe with bank-grade encryption, your bank may ask for extra confirmation (3D Secure), and you get Stripe's receipt by email.",
       order: "When you pay, Stripe emails you a receipt. Then we contact you with your tracking number. To check your order status I can connect you with support; have the email you used at checkout handy.",
@@ -147,6 +149,8 @@
     });
     log.appendChild(wrap); scroll();
   }
+  var TRY = [0, 2, 3, 4, 5, 7, 9]; // modelos con probador en vivo
+  function openTry(i) { toggle(false); window.dispatchEvent(new CustomEvent("vysor:tryon", { detail: { i: i, lang: lang } })); }
   function productCard(p) {
     var c = el("div", "vc-card");
     var img = el("img"); img.src = p.img; img.alt = ""; img.loading = "lazy";
@@ -158,6 +162,7 @@
     else meta.push(prices[p.i] != null ? t().from + ": " + money(prices[p.i]) : t().askP);
     if (p.soon && p.date) meta.push(t().launch + ": " + p.date);
     info.appendChild(el("div", "vc-cmeta", meta.join(" · ")));
+    if (!p.soon && TRY.indexOf(p.i) >= 0) { var tb = el("button", "vc-cbtn vc-ctry", t().tryCard); tb.type = "button"; tb.onclick = function () { openTry(p.i); }; info.appendChild(tb); }
     var b = el("button", "vc-cbtn", t().view); b.type = "button";
     b.onclick = function () { window.dispatchEvent(new CustomEvent("vysor:open", { detail: p.i })); if (window.matchMedia("(max-width: 640px)").matches) toggle(false); };
     info.appendChild(b);
@@ -247,6 +252,11 @@
     if (has(q, ["soporte", "humano", "persona", "asesor", "agente", "hablar con", "contacto", "contactar", "support", "human", "agent", "someone", "talk to", "contact"])) { support(); return; }
 
     var found = findProducts(q);
+    // ¿Cuál me queda? → abre el probador en vivo (con el modelo que mencionó, si tiene probador)
+    if (has(q, ["me queda", "queda mejor", "quedan", "probador", "probarme", "probar", "tipo de rostro", "mi rostro", "mi cara", "try on", "try them", "suits me", "suit me", "face shape", "look on me"])) {
+      var ti = TRY[0]; found.forEach(function (i) { if (TRY.indexOf(i) >= 0 && ti === TRY[0]) ti = i; });
+      bot(t().tryQ); chips([{ label: t().tryBtn, action: function () { openTry(ti); } }]); return;
+    }
     if (found.length) { found.forEach(function (i) { var p = products()[i]; if (p) productCard(p); }); return; }
 
     if (has(q, ["envio", "envios", "enviar", "entrega", "llega", "demora", "tarda", "shipping", "ship", "deliver", "delivery", "arrive"])) { bot(POLICY.shipping[lang]); return; }

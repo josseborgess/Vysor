@@ -48,3 +48,5 @@
 .vc-in:focus{outline:none;border-color:var(--vc-2)}
 .vc-send{background:#F2F4F8;color:#07090D;border:0;border-radius:999px;padding:0 16px;font:600 13px Inter,sans-serif;cursor:pointer}
 @media (max-width:640px){.vc-root{right:14px;bottom:14px}.vc-fab{width:46px;height:46px}.vc-tip{display:none}.vc-panel{height:calc(100vh - 24px)}}
+
+.vc-ctry{margin-right:6px;background:linear-gradient(180deg,#F3DDB0,#C9985A)!important;color:#1A120A!important;border-color:transparent!important}
