@@ -431,3 +431,15 @@ html.tro-lock .vc-root{opacity:0;pointer-events:none}
 @media (max-width:640px){.tro-reco-ok{grid-column:1;margin:4px 0 0}}
 .tro-reco-a{display:block;margin-top:9px;border:0;background:none;padding:0;cursor:pointer;font:500 11px Inter,sans-serif;letter-spacing:.06em;color:#C9B48C;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:640px){.tro-reco-a{grid-column:1;margin-top:5px;text-align:left}}
+
+/* Probador: comprar sin salir */
+.tro-buy{border:0;border-radius:999px;padding:12px 26px;cursor:pointer;font:600 12px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1A120A;background:linear-gradient(180deg,#F3DDB0,#C9985A);box-shadow:0 10px 28px rgba(201,152,90,.35);transition:transform .25s,background .3s}
+.tro-buy:hover{transform:translateY(-2px)}
+.tro-buy.done{background:rgba(20,16,12,.75);color:#9FE0A8;border:1px solid rgba(159,224,168,.5);box-shadow:none}
+.tro.recording .tro-buy{opacity:.25;pointer-events:none}
+@media (max-width:640px){.tro-buy{width:100%;max-width:340px;padding:13px 18px}.tro-snap{bottom:calc(156px + env(safe-area-inset-bottom))}.tro-modes{bottom:calc(228px + env(safe-area-inset-bottom))}}
+@media (min-width:641px){.tro-snap{bottom:130px}.tro-modes{bottom:200px}}
+/* El botón del chat no tapa el contenido mientras se desplaza la página */
+.vc-root:not(.vc-open) .vc-fab{transition:opacity .35s}
+html.scrolling .vc-root:not(.vc-open) .vc-fab{opacity:.22}
+@media (max-width:640px){.vc-root:not(.vc-open) .vc-fab{width:42px;height:42px}}

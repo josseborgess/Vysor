@@ -1,4 +1,10 @@
 // Intro de VISORS: el isotipo se dibuja, las letras aparecen una a una y con un toque se entra a la tienda.
+// Idioma: el que el cliente eligió antes; si no, el del teléfono o navegador.
+(function () {
+  var l = ""; try { l = localStorage.getItem("vysor_lang") || ""; } catch (e) {}
+  if (l !== "es" && l !== "en") l = /^es/i.test(navigator.language || "") ? "es" : "en";
+  document.documentElement.lang = l; window.VYSOR_LANG = l;
+})();
 (function () {
   var el = document.getElementById("intro");
   if (!el) return;

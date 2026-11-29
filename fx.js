@@ -81,3 +81,6 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
+
+// Mientras el cliente se desplaza, el botón del chat se atenúa para no tapar precios ni textos.
+(function () { var tm = 0; window.addEventListener("scroll", function () { document.documentElement.classList.add("scrolling"); clearTimeout(tm); tm = setTimeout(function () { document.documentElement.classList.remove("scrolling"); }, 700); }, { passive: true }); })();

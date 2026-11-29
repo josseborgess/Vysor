@@ -21,10 +21,10 @@ let ui = null, landmarker = null, fileset = null, delegate = "GPU", seenFace = f
 const T = {
   en: { title: "Virtual try-on", loading: "Preparing the try-on…", allow: "Allow camera access to see how they look on you.", denied: "We couldn't access your camera. Check your browser permissions and try again.", noface: "Center your face in the frame", privacy: "Processed only on your device · nothing is uploaded", snap: "Take photo", close: "Close", saved: "Photo saved", permT: "Try them on with your camera", permB: "To place the glasses on your face we need your camera. When your browser asks, tap “Allow”.", p1: "Live video stays on your device", p2: "Nothing is recorded or uploaded", p3: "Turns off as soon as you close", go: "Allow camera", retry: "Try again", deniedT: "Camera blocked", hIOS: "iPhone: Settings › Safari › Camera › Allow, then reload this page.", hAnd: "Android: tap the lock icon next to the address › Permissions › Camera › Allow.", hDesk: "Computer: click the lock/camera icon in the address bar › Camera › Allow, then try again.", nocam: "We couldn't find a camera on this device.", busy: "Your camera is being used by another app. Close it and try again.", insecure: "The camera only works on the secure (https) version of the site.", recoT: "Your face shape", recoBtn: "Try your best match", recoOk: "Great match for your face", recoScan: "Look straight at the camera to get your recommendation…",
     shapes: { oval: "Oval", round: "Round", square: "Square", heart: "Heart", oblong: "Long", diamond: "Diamond" },
-    why: { oval: "Balanced proportions: almost every style suits you, especially oversized frames.", round: "Angular, structured frames add definition to soft features.", square: "Curved, rounded frames soften a strong jawline.", heart: "Frames that are wider at the bottom or softly rounded balance a broader forehead.", oblong: "Tall, oversized frames shorten and balance a longer face.", diamond: "Cat-eye and oval frames highlight your cheekbones." }, scanT: "Analyzing your face", mW: "Width", mL: "Length", mJ: "Jaw", mPD: "Pupil distance", fitOk: "Fitted to your face", again: "Analyze again", shapeIs: "Face shape", photo: "Photo", video: "Video", save: "Save", share: "Share", retake: "Retake", rec: "Recording", norec: "Video recording isn't available in this browser.", light: "Tip: face a window or a light for the most realistic look" },
+    why: { oval: "Balanced proportions: almost every style suits you, especially oversized frames.", round: "Angular, structured frames add definition to soft features.", square: "Curved, rounded frames soften a strong jawline.", heart: "Frames that are wider at the bottom or softly rounded balance a broader forehead.", oblong: "Tall, oversized frames shorten and balance a longer face.", diamond: "Cat-eye and oval frames highlight your cheekbones." }, scanT: "Analyzing your face", mW: "Width", mL: "Length", mJ: "Jaw", mPD: "Pupil distance", fitOk: "Fitted to your face", again: "Analyze again", shapeIs: "Face shape", buy: "Add to cart", bought: "Added ✓ · View cart", photo: "Photo", video: "Video", save: "Save", share: "Share", retake: "Retake", rec: "Recording", norec: "Video recording isn't available in this browser.", light: "Tip: face a window or a light for the most realistic look" },
   es: { title: "Probador virtual", loading: "Preparando el probador…", allow: "Permite el acceso a la cámara para ver cómo te quedan.", denied: "No pudimos acceder a tu cámara. Revisa los permisos del navegador e inténtalo de nuevo.", noface: "Centra tu rostro en la cámara", privacy: "Se procesa solo en tu dispositivo · no se sube nada", snap: "Tomar foto", close: "Cerrar", saved: "Foto guardada", permT: "Pruébatelas con tu cámara", permB: "Para colocar las gafas en tu rostro necesitamos tu cámara. Cuando el navegador te pregunte, toca “Permitir”.", p1: "El video en vivo se queda en tu dispositivo", p2: "No se graba ni se sube nada", p3: "Se apaga apenas cierras", go: "Permitir cámara", retry: "Intentar de nuevo", deniedT: "Cámara bloqueada", hIOS: "iPhone: Ajustes › Safari › Cámara › Permitir, y recarga esta página.", hAnd: "Android: toca el candado junto a la dirección › Permisos › Cámara › Permitir.", hDesk: "Computador: haz clic en el candado o ícono de cámara de la barra de direcciones › Cámara › Permitir, y vuelve a intentar.", nocam: "No encontramos una cámara en este dispositivo.", busy: "Otra aplicación está usando la cámara. Ciérrala e inténtalo de nuevo.", insecure: "La cámara solo funciona en la versión segura (https) del sitio.", recoT: "Tu tipo de rostro", recoBtn: "Probar la ideal para ti", recoOk: "Ideal para tu rostro", recoScan: "Mira de frente a la cámara para darte tu recomendación…",
     shapes: { oval: "Ovalado", round: "Redondo", square: "Cuadrado", heart: "Corazón", oblong: "Alargado", diamond: "Diamante" },
-    why: { oval: "Proporciones equilibradas: te queda casi todo, sobre todo las monturas grandes.", round: "Las monturas rectas y angulares le dan definición a tus rasgos suaves.", square: "Las monturas curvas y redondeadas suavizan una mandíbula marcada.", heart: "Las monturas más anchas abajo o de líneas suaves equilibran una frente amplia.", oblong: "Las monturas altas y grandes acortan y equilibran un rostro largo.", diamond: "Las cat-eye y ovaladas resaltan tus pómulos." }, scanT: "Analizando tu rostro", mW: "Ancho", mL: "Largo", mJ: "Mandíbula", mPD: "Distancia pupilar", fitOk: "Ajustadas a tu rostro", again: "Analizar de nuevo", shapeIs: "Rostro", photo: "Foto", video: "Video", save: "Guardar", share: "Compartir", retake: "Repetir", rec: "Grabando", norec: "Este navegador no permite grabar video.", light: "Consejo: mírate de frente a una ventana o una luz para un resultado más real" }
+    why: { oval: "Proporciones equilibradas: te queda casi todo, sobre todo las monturas grandes.", round: "Las monturas rectas y angulares le dan definición a tus rasgos suaves.", square: "Las monturas curvas y redondeadas suavizan una mandíbula marcada.", heart: "Las monturas más anchas abajo o de líneas suaves equilibran una frente amplia.", oblong: "Las monturas altas y grandes acortan y equilibran un rostro largo.", diamond: "Las cat-eye y ovaladas resaltan tus pómulos." }, scanT: "Analizando tu rostro", mW: "Ancho", mL: "Largo", mJ: "Mandíbula", mPD: "Distancia pupilar", fitOk: "Ajustadas a tu rostro", again: "Analizar de nuevo", shapeIs: "Rostro", buy: "Agregar al carrito", bought: "Agregado ✓ · Ver carrito", photo: "Foto", video: "Video", save: "Guardar", share: "Compartir", retake: "Repetir", rec: "Grabando", norec: "Este navegador no permite grabar video.", light: "Consejo: mírate de frente a una ventana o una luz para un resultado más real" }
 };
 const t = (k) => (T[lang] || T.en)[k];
 
@@ -43,7 +43,7 @@ function build() {
     '<div class="tro-reco"><span class="tro-reco-k"></span><b class="tro-reco-s"></b><p class="tro-reco-w"></p><span class="tro-reco-ok"></span><button class="tro-reco-b"></button><button class="tro-reco-a"></button></div>' +
     '<div class="tro-name"></div><div class="tro-rec"><i></i><b>0:00</b></div>' +
     '<div class="tro-rev"><div class="tro-rev-m"></div><div class="tro-rev-b"><button data-a="retake"></button><button data-a="share"></button><button class="pri" data-a="save"></button></div></div>' +
-    '<div class="tro-bottom"><div class="tro-strip"></div><div class="tro-modes" role="tablist"><button class="tro-mode on" data-m="photo"></button><button class="tro-mode" data-m="video"></button></div><button class="tro-snap" aria-label=""><span></span></button><p class="tro-priv"></p></div></div>';
+    '<div class="tro-bottom"><div class="tro-strip"></div><div class="tro-modes" role="tablist"><button class="tro-mode on" data-m="photo"></button><button class="tro-mode" data-m="video"></button></div><button class="tro-snap" aria-label=""><span></span></button><button class="tro-buy"></button><p class="tro-priv"></p></div></div>';
   const strip = ui.querySelector(".tro-strip");
   IDS.forEach((i) => {
     const b = el("button", "tro-th"); b.dataset.i = i; b.setAttribute("aria-label", N[i] || "");
@@ -55,17 +55,25 @@ function build() {
   ui.querySelectorAll(".tro-mode").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.m)));
   ui.querySelector(".tro-rev-b").addEventListener("click", (e) => { const a = e.target.dataset && e.target.dataset.a; if (a === "retake") review(null); else if (a === "save") saveCap(); else if (a === "share") shareCap(); });
   ui.querySelector(".tro-go").addEventListener("click", start);
+  ui.querySelector(".tro-buy").addEventListener("click", () => {
+    if (bought[cur]) { close(); window.dispatchEvent(new CustomEvent("vysor:opencart")); return; }
+    window.dispatchEvent(new CustomEvent("vysor:addcart", { detail: cur }));
+  });
+  window.addEventListener("vysor:added", (e) => { if (e.detail && e.detail.ok) { bought[e.detail.i] = true; buyLabel(); } });
+  fetch("/catalog.json").then((r) => r.json()).then((c) => { c.forEach((p, i) => { if (typeof p.price === "number") prices[i] = p.price; }); buyLabel(); }).catch(() => {});
   ui.querySelector(".tro-reco-b").addEventListener("click", () => { if (reco) select(reco.order[0]); });
   ui.querySelector(".tro-reco-a").addEventListener("click", rescan);
   ui.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
   document.body.appendChild(ui);
 }
 
+const bought = {}, prices = {};
+function buyLabel() { if (!ui) return; const b = ui.querySelector(".tro-buy"); b.classList.toggle("done", !!bought[cur]); b.textContent = bought[cur] ? t("bought") : t("buy") + (prices[cur] != null ? "  ·  $" + prices[cur] : ""); }
 function texts() {
   ui.querySelector(".tro-title").textContent = t("title");
   ui.querySelector(".tro-x").setAttribute("aria-label", t("close"));
   ui.querySelector(".tro-snap").setAttribute("aria-label", t("snap"));
-  ui.querySelector(".tro-priv").textContent = t("privacy");
+  ui.querySelector(".tro-priv").textContent = t("privacy"); buyLabel();
   ui.querySelectorAll(".tro-mode").forEach((b) => { b.textContent = t(b.dataset.m); });
   ui.querySelectorAll(".tro-rev-b button").forEach((b) => { b.textContent = t(b.dataset.a); });
   ui.querySelector(".tro-perm h3").textContent = t("permT");
@@ -96,7 +104,7 @@ function select(i) {
   cur = i; loadImg(i);
   ui.querySelectorAll(".tro-th").forEach((b) => b.classList.toggle("on", Number(b.dataset.i) === i));
   const n = names()[i] || ""; const nm = ui.querySelector(".tro-name"); nm.textContent = n; nm.classList.remove("in"); void nm.offsetWidth; nm.classList.add("in");
-  okReco(); if (scan.done) fitT0 = performance.now();
+  okReco(); buyLabel(); if (scan.done) fitT0 = performance.now();
   const on = ui.querySelector(".tro-th.on"); if (on) on.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
 }
 
