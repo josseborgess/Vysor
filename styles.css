@@ -456,3 +456,36 @@ html.scrolling .vc-root:not(.vc-open) .vc-fab{opacity:.22}
 .fcount{font:400 11px Inter,sans-serif;color:#8B7A5E;letter-spacing:.06em}
 .shipnote{margin:0;font:400 12px/1.5 Inter,sans-serif;color:#B9A07A}
 @media (max-width:640px){.filters{max-width:none}.fchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.fchips::-webkit-scrollbar{display:none}.frow{min-width:0}.fk{width:46px}}
+
+/* ===== Pulido de interfaz (2) ===== */
+/* cambio de modelo: la gafa entra con suavidad */
+.heroimg{animation:heroin .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes heroin{from{opacity:0;transform:translateY(18px) scale(.94);filter:blur(10px) drop-shadow(0 40px 40px rgba(0,0,0,.55))}to{opacity:1;transform:none}}
+.dname{animation:txtin .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes txtin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* cambio de página */
+.pg-swap section{animation:pgin .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pgin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* sellos de confianza */
+.trust{list-style:none;margin:2px 0 0;padding:12px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid rgba(217,183,122,.16)}
+.trust li{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font:500 11px/1.3 Inter,sans-serif;color:#D8CBB4;letter-spacing:.02em}
+.trust svg{width:22px;height:22px;fill:none;stroke:#D9B77A;stroke-width:1.500;stroke-linecap:round;stroke-linejoin:round}
+.trust li{transition:transform .3s}.trust li:hover{transform:translateY(-2px)}
+/* miniaturas con nombre al pasar el cursor */
+@media (hover:hover){.thumb{overflow:visible !important}.thumb::after{content:attr(aria-label);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,4px);white-space:nowrap;padding:5px 10px;border-radius:999px;background:rgba(12,9,6,.92);border:1px solid rgba(217,183,122,.35);color:#F3E3C2;font:500 11px Inter,sans-serif;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:5}.thumb:hover::after{opacity:1;transform:translate(-50%,0)}}
+/* línea de progreso de lectura */
+.scrollbar{position:fixed;left:0;top:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(var(--sp,0));background:linear-gradient(90deg,#C9985A,#F3DDB0);z-index:60;pointer-events:none;opacity:.9}
+/* barra de compra fija en celular */
+.buybar{display:none}
+@media (max-width:640px){
+  .buybar{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:20px;background:rgba(16,12,8,.82);border:1px solid rgba(217,183,122,.3);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 40px rgba(0,0,0,.5);transform:translateY(24px);opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s}
+  html.bb-on .buybar{transform:none;opacity:1;pointer-events:auto}
+  .buybar img{width:54px;height:36px;object-fit:contain;flex:none}
+  .bb-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .bb-t b{font:500 13px Inter,sans-serif;color:#F3E3C2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bb-t span{font:600 13px Inter,sans-serif;color:#D9B77A}
+  .buybar .cta{min-height:42px;padding:0 20px;font-size:13px;flex:none}
+  html.bb-on .vc-root:not(.vc-open){bottom:calc(164px + env(safe-area-inset-bottom)) !important}
+  body:has(.drawer) .buybar,html.tro-lock .buybar{display:none}
+}
+@media (prefers-reduced-motion:reduce){.heroimg,.dname,.pg-swap section{animation:none}}

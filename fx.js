@@ -84,3 +84,17 @@
 
 // Mientras el cliente se desplaza, el botón del chat se atenúa para no tapar precios ni textos.
 (function () { var tm = 0; window.addEventListener("scroll", function () { document.documentElement.classList.add("scrolling"); clearTimeout(tm); tm = setTimeout(function () { document.documentElement.classList.remove("scrolling"); }, 700); }, { passive: true }); })();
+
+// Línea de progreso al desplazarse + barra de compra fija cuando el botón principal sale de la pantalla (celular)
+(function () {
+  var bar = document.createElement("div"); bar.className = "scrollbar"; document.body.appendChild(bar);
+  var de = document.documentElement, raf = 0;
+  function tick() {
+    raf = 0; var max = de.scrollHeight - innerHeight; bar.style.setProperty("--sp", max > 40 ? Math.min(1, scrollY / max).toFixed(4) : 0);
+    var b = document.getElementById("buy-main"), on = false;
+    if (b && !b.disabled) { var r = b.getBoundingClientRect(); on = r.bottom < 0 || r.top > innerHeight - 90; }
+    de.classList.toggle("bb-on", on);
+  }
+  function ask() { if (!raf) raf = requestAnimationFrame(tick); }
+  addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask); setInterval(ask, 600);
+})();

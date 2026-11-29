@@ -16,7 +16,7 @@ class App extends Component {
   // Enlace propio por producto: /#/gucci-shield-black (se puede compartir y funciona el botón "atrás")
   _slug(n){ return String(n || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   _fromHash(){ var P = window.VYSOR_PRODUCTS || [], h = decodeURIComponent((location.hash || "").replace(/^#\/?/, "")), self = this; if (!h || h === "inicio") { if (this.state.page !== "home") { this._pop = true; this.setState({ page: "home" }); } return; } var p = P.filter(function (x) { return self._slug(x.name) === h; })[0]; if (p && (this.state.page !== p.k || this.state.sel !== p.i)) { this._pop = true; this.setState({ page: p.k, deck: p.k, sel: p.i, prevSel: p.i }); } }
-  componentDidUpdate(pp, ps){ var s = this.state; if (ps.page === s.page && ps.sel === s.sel) return; var P = window.VYSOR_PRODUCTS || [], p = P[s.sel], home = s.page === "home", h = home ? "#/" : "#/" + this._slug(p && p.name); try { document.title = (home || !p ? "" : p.name + " — ") + "VISORS" + (home ? " — Luxury, smart & sport eyewear" : ""); } catch (e) {} if (this._pop) { this._pop = false; return; } try { if ((location.hash || "#/") === h) return; if (ps.page === s.page) history.replaceState(null, "", h); else history.pushState(null, "", h); } catch (e) {} }
+  componentDidUpdate(pp, ps){ var s = this.state; if (ps.page !== s.page) { var de = document.documentElement; de.classList.remove("pg-swap"); void de.offsetWidth; de.classList.add("pg-swap"); clearTimeout(this._pg); this._pg = setTimeout(function () { de.classList.remove("pg-swap"); }, 700); } if (s.items !== ps.items && s.items.length >= ps.items.length && s.toast && !ps.toast) { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} } if (ps.page === s.page && ps.sel === s.sel) return; var P = window.VYSOR_PRODUCTS || [], p = P[s.sel], home = s.page === "home", h = home ? "#/" : "#/" + this._slug(p && p.name); try { document.title = (home || !p ? "" : p.name + " — ") + "VISORS" + (home ? " — Luxury, smart & sport eyewear" : ""); } catch (e) {} if (this._pop) { this._pop = false; return; } try { if ((location.hash || "#/") === h) return; if (ps.page === s.page) history.replaceState(null, "", h); else history.pushState(null, "", h); } catch (e) {} }
   _add(i, open){ var s = this.state, self = this; if (s.prices[i] == null) return false; var it = s.items.slice(); var f = it.find(function (x) { return x.i === i; }); if (f) f.qty++; else it.push({ i: i, qty: 1 }); this.setState({ items: it, toast: true, cartOpen: !!open, checkoutErr: "" }); clearTimeout(this._t); this._t = setTimeout(function () { self.setState({ toast: false }); }, 2000); return true; }
   componentDidMount(){ var self = this; window.addEventListener("popstate", function () { self._fromHash(); }); window.addEventListener("hashchange", function () { self._fromHash(); }); setTimeout(function () { self._fromHash(); }, 0);
     // los enlaces internos (#inicio, #detalle) no deben ensuciar la dirección ni el historial
@@ -269,6 +269,8 @@ class App extends Component {
       marquee: T.marquee.concat(T.marquee).map(function (w, n) { return { w: w, st: { color: ["#5EE7FF", "#FF6B2C", "#7B5CFF"][n % 3] } }; }),
       langs: [["en", "EN", "English"], ["es", "ES", "Español"]].map(function (x) { return { label: x[1], aria: x[2], cls: L === x[0] ? "lang on" : "lang", pick: function () { self.setState({ lang: x[0] }); try { localStorage.setItem("vysor_lang", x[0]); } catch (e) {} try { document.documentElement.lang = x[0]; window.VYSOR_LANG = x[0]; window.dispatchEvent(new CustomEvent("vysor:lang", { detail: x[0] })); } catch (e) {}; } }; }),
       cart: s.items.reduce(function (a, x) { return a + x.qty; }, 0), toast: s.toast,
+      trust: L === "en" ? ["100% original", "Ecuador in 1–2 days", "Secure payment"] : ["100% original", "Ecuador en 1–2 días", "Pago seguro"],
+      buybar: !d.soon && s.page !== "home" && s.prices[d.i] != null, buyShort: L === "en" ? "Add" : "Agregar",
       fBrands: fBrands, fShapes: fShapes, fOn: luxOn, fLabel: (L === "en" ? ["Brand", "Shape", fCount + (fCount === 1 ? " model" : " models")] : ["Marca", "Forma", fCount + (fCount === 1 ? " modelo" : " modelos")]),
       shipNote: L === "en" ? "Ships from the USA · arrives in Ecuador in 1–2 days · always in stock" : "Sale desde EE. UU. · llega a Ecuador en 1 a 2 días · siempre en stock",
       waOn: !!(window.VISORS && window.VISORS.whatsapp), notifyLabel: L === "en" ? "Notify me on WhatsApp when it arrives" : "Avísame por WhatsApp cuando llegue",
@@ -448,7 +450,7 @@ ${(v.thumbs || []).map((t, $index) => html`
 
 <div class="zoom" style="flex:2 1 420px;min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative">
 <div style="width:100%;max-width:560px;animation:floaty 6s ease-in-out infinite">
-<img src=${v.d.img} alt=${v.d.name} style="width:100%;height:auto;display:block;filter:drop-shadow(0 40px 40px rgba(0,0,0,.55))" />
+<img key=${v.d.i} class="heroimg" src=${v.d.img} alt=${v.d.name} style="width:100%;height:auto;display:block;filter:drop-shadow(0 40px 40px rgba(0,0,0,.55))" />
 </div>
 <div class="dshadow" aria-hidden="true" style="width:60%;height:26px;margin-top:30px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent)"></div>
 <span style="margin-top:14px;font:500 11px Inter,sans-serif;letter-spacing:.3em;color:#8C95A4">${v.renderNote}</span>
@@ -457,12 +459,16 @@ ${(v.thumbs || []).map((t, $index) => html`
 <div class="dcol-r" style="flex:1 1 240px;display:flex;flex-direction:column;gap:22px;padding-top:120px">
 <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#C3C9D4"><span style=${v.dotSt}></span>${v.availTxt}</div>
 <div style="display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.1);padding-top:16px"><span style="color:#AEB6C4;font-size:13px;letter-spacing:.2em">${v.dateLabel}</span><span style="font-size:14px">${v.d.date}</span></div>
-<div style="display:flex;justify-content:space-between"><span style="color:#AEB6C4;font-size:13px;letter-spacing:.2em">${v.t.refOff}</span><span style="font-size:14px;color:#C3C9D4">${v.d.ref}</span></div>
+${v.d.ref && v.d.ref !== "—" ? html`<div style="display:flex;justify-content:space-between"><span style="color:#AEB6C4;font-size:13px;letter-spacing:.2em">${v.t.refOff}</span><span style="font-size:14px;color:#C3C9D4">${v.d.ref}</span></div>` : null}
 <div style="display:flex;justify-content:space-between"><span style="color:#AEB6C4;font-size:13px;letter-spacing:.2em">${v.t.price}</span><span class="dprice" style="font:600 22px 'Space Grotesk',sans-serif">${v.priceLabel}</span></div>
 
-<button class="cta" onClick=${v.addCart} disabled=${v.soon || v.noPrice} style="justify-content:center;width:100%">${v.addLabel}</button>
+<button id="buy-main" class="cta" onClick=${v.addCart} disabled=${v.soon || v.noPrice} style="justify-content:center;width:100%">${v.addLabel}</button>
 ${v.soon && v.waOn ? html`<button class="ghost" onClick=${v.notify} style="justify-content:center;width:100%;cursor:pointer">${v.notifyLabel}</button>` : null}
-${!v.soon ? html`<p class="shipnote">${v.shipNote}</p>` : null}
+${!v.soon ? html`<ul class="trust">
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.700-7-5.400-7-10V6z"></path><path d="M9 12l2.200 2.200L15.500 10"></path></svg><span>${v.trust[0]}</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3z"></path><path d="M14 10h4l3 3v3h-7z"></path><circle cx="7.500" cy="17.500" r="1.800"></circle><circle cx="17.500" cy="17.500" r="1.800"></circle></svg><span>${v.trust[1]}</span></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.500"></rect><path d="M8 10V7.500a4 4 0 0 1 8 0V10"></path></svg><span>${v.trust[2]}</span></li>
+</ul>` : null}
 ${v.tryOn ? html`<button class="ghost tryon-btn" onClick=${v.openTry} style="justify-content:center;width:100%;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/><path d="M11 12h2"/></svg><span style="margin-left:8px">${v.t.tryOn}</span></button>` : null}
 ${v.toast ? html`
 <div role="status" class="toast"><span class="toast-ic" aria-hidden="true">✓</span>${v.t.added}</div>
@@ -521,6 +527,7 @@ ${(v.grid || []).map((g, $index) => html`
 
 ` : null}
 
+${v.buybar ? html`<div class="buybar" aria-hidden="true"><img src=${v.d.img} alt="" /><div class="bb-t"><b>${v.d.name}</b><span>${v.priceLabel}</span></div><button class="cta" onClick=${v.addCart}>${v.buyShort}</button></div>` : null}
 ${v.cartOpen ? html`
 <div class="overlay" onClick=${v.closeCart}></div>
 <aside class="drawer" role="dialog" aria-label=${v.t.cartTitle}>
